@@ -6,9 +6,16 @@ Extension vidéo pour Kodi 20 ou plus récent. Elle parcourt un dossier de vieux
 
 ![Une fiche](images/fiche.jpg)
 
+## Chercher un cartoon
+
+- **Par personnage** : Titi, Sam le Pirate, Coyote, Charlie le Coq, Tom, Droopy…
+- **Par thème** : musique, Noël, cinéma, western, sport, espace, contes, cirque…
+- **Rechercher** : un titre, un personnage, un thème ou une célébrité. Les mots se combinent : « titi noël » trouve *Gift Wrapped*.
+- **Voir aussi**, sur une fiche, ouvre les autres cartoons du même personnage ou du même thème.
+
 ## Installer
 
-1. Téléchargez `plugin.video.cacartoon-0.2.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.2.0.zip)).
+1. Téléchargez `plugin.video.cacartoon-0.3.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.3.0.zip)).
 2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
 3. Au premier lancement, choisissez le dossier de vos cartoons.
 
@@ -26,6 +33,7 @@ L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que v
 
 - Code, décors et textes : licence MIT (voir `LICENSE`).
 - Polices Chango et Lobster : licence SIL OFL 1.1 (voir `outils/retro/OFL-*.txt`).
+- Les personnages et les thèmes viennent des distributions, catégories et résumés des wikis Fandom, triés puis relus.
 - Les anecdotes sont rédigées d'après Wikipédia et les wikis Fandom. Chacune indique sa page source dans `anecdotes.json`.
 - Les affiches et images des cartoons ne sont pas dans ce dépôt. L'extension les cherche en ligne, et elles restent la propriété de leurs ayants droit.
 

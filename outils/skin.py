@@ -27,7 +27,7 @@ fiche=f'''<?xml version="1.0" encoding="UTF-8"?>
 {img(0,0,1920,1080,col='FF180E12')}{pic(0,0,1920,1080,'$INFO['+W%'fond'+']','scale')}{img(0,0,1920,1080,col='30180E12')}
 {img(54,60,540,800,'papier-affiche.png')}{pic(88,94,464,722,'$INFO['+W%'affiche'+']')}
 {img(632,196,1216,60,'ruban.png')}{lab(676,198,1128,54,'$INFO['+W%'ligne'+']','font13','FFFFF0CC')}
-{btn(9001,634,270,'lire',9003,9002)}{btn(9002,914,400,'affiches',9001,9003)}{btn(9003,1324,270,'fermer',9002,9001)}
+{btn(9001,634,270,'lire',9003,9002)}{btn(9002,908,400,'affiches',9001,9004)}{btn(9004,1312,270,'voir',9002,9003)}{btn(9003,1588,256,'fermer',9004,9001)}
 <control type="fixedlist" id="9100"><left>632</left><top>358</top><width>1216</width><height>346</height><onup>9001</onup><ondown>9200</ondown><onleft>9100</onleft><onright>9100</onright><orientation>horizontal</orientation><focusposition>0</focusposition><movement>0</movement><scrolltime>250</scrolltime>
 <itemlayout width="1216" height="346">{carte(False)}</itemlayout>
 <focusedlayout width="1216" height="346">{carte(True)}</focusedlayout>
@@ -39,7 +39,9 @@ fiche=f'''<?xml version="1.0" encoding="UTF-8"?>
 {img(632,962,540,60,'plaque.png',extra='<visible>[Control.HasFocus(9100) + Integer.IsGreater(Container(9100).NumItems,1)] | [Control.HasFocus(9200) + !String.IsEmpty(Container(9200).ListItem.Label)]</visible>')}
 {lab(660,962,480,54,'Gauche et droite pour changer','font12',CREAM,'center','<visible>Control.HasFocus(9100) + Integer.IsGreater(Container(9100).NumItems,1)</visible>')}
 {lab(660,962,480,54,'$INFO[Container(9200).ListItem.Label]','font12',CREAM,'center','<visible>Control.HasFocus(9200)</visible>')}
-{img(54,880,540,60,'plaque.png',extra='<visible>!String.IsEmpty(Window.Property(etat))</visible>')}{lab(80,880,486,54,'$INFO['+W%'etat'+']','font12',GOLD,'center','<scroll>true</scroll>')}
+{img(54,868,540,166,'papier-mots.png',extra='<visible>!String.IsEmpty(Window.Property(mots))</visible>')}
+<control type="textbox"><left>84</left><top>890</top><width>476</width><height>112</height><font>font12</font><textcolor>{INK}</textcolor><label>$INFO[Window.Property(mots)]</label><autoscroll delay="5000" time="2500" repeat="5000">true</autoscroll></control>
+{img(1300,962,540,60,'plaque.png',extra='<visible>!String.IsEmpty(Window.Property(etat))</visible>')}{lab(1326,962,486,54,'$INFO['+W%'etat'+']','font12',GOLD,'center','<scroll>true</scroll>')}
 </controls></window>
 '''
 vis=f'''<?xml version="1.0" encoding="UTF-8"?>

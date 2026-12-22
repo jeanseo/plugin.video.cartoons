@@ -14,8 +14,9 @@
 <control type="label"><left>676</left><top>198</top><width>1128</width><height>54</height><font>font13</font><textcolor>FFFFF0CC</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Window.Property(ligne)]</label></control>
 
 <control type="button" id="9001"><left>634</left><top>262</top><width>270</width><height>92</height><label></label><texturefocus>lire-focus.png</texturefocus><texturenofocus>lire.png</texturenofocus><onleft>9003</onleft><onright>9002</onright><onup>9200</onup><ondown>9100</ondown></control>
-<control type="button" id="9002"><left>914</left><top>262</top><width>400</width><height>92</height><label></label><texturefocus>affiches-focus.png</texturefocus><texturenofocus>affiches.png</texturenofocus><onleft>9001</onleft><onright>9003</onright><onup>9200</onup><ondown>9100</ondown></control>
-<control type="button" id="9003"><left>1324</left><top>262</top><width>270</width><height>92</height><label></label><texturefocus>fermer-focus.png</texturefocus><texturenofocus>fermer.png</texturenofocus><onleft>9002</onleft><onright>9001</onright><onup>9200</onup><ondown>9100</ondown></control>
+<control type="button" id="9002"><left>908</left><top>262</top><width>400</width><height>92</height><label></label><texturefocus>affiches-focus.png</texturefocus><texturenofocus>affiches.png</texturenofocus><onleft>9001</onleft><onright>9004</onright><onup>9200</onup><ondown>9100</ondown></control>
+<control type="button" id="9004"><left>1312</left><top>262</top><width>270</width><height>92</height><label></label><texturefocus>voir-focus.png</texturefocus><texturenofocus>voir.png</texturenofocus><onleft>9002</onleft><onright>9003</onright><onup>9200</onup><ondown>9100</ondown></control>
+<control type="button" id="9003"><left>1588</left><top>262</top><width>256</width><height>92</height><label></label><texturefocus>fermer-focus.png</texturefocus><texturenofocus>fermer.png</texturenofocus><onleft>9004</onleft><onright>9001</onright><onup>9200</onup><ondown>9100</ondown></control>
 
 <control type="fixedlist" id="9100"><left>632</left><top>358</top><width>1216</width><height>346</height><onup>9001</onup><ondown>9200</ondown><onleft>9100</onleft><onright>9100</onright><orientation>horizontal</orientation><focusposition>0</focusposition><movement>0</movement><scrolltime>250</scrolltime>
 <itemlayout width="1216" height="346"><control type="image"><left>0</left><top>0</top><width>1216</width><height>346</height><texture>papier-carte.png</texture></control>
@@ -45,7 +46,10 @@
 
 <control type="label"><left>660</left><top>962</top><width>480</width><height>54</height><font>font12</font><textcolor>FFF7E8C8</textcolor><align>center</align><aligny>center</aligny><label>$INFO[Container(9200).ListItem.Label]</label><visible>Control.HasFocus(9200)</visible></control>
 
-<control type="image"><left>54</left><top>880</top><width>540</width><height>60</height><texture>plaque.png</texture><visible>!String.IsEmpty(Window.Property(etat))</visible></control>
-<control type="label"><left>80</left><top>880</top><width>486</width><height>54</height><font>font12</font><textcolor>FFECAA3C</textcolor><align>center</align><aligny>center</aligny><label>$INFO[Window.Property(etat)]</label><scroll>true</scroll></control>
+<control type="image"><left>54</left><top>868</top><width>540</width><height>166</height><texture>papier-mots.png</texture><visible>!String.IsEmpty(Window.Property(mots))</visible></control>
+
+<control type="textbox"><left>84</left><top>890</top><width>476</width><height>112</height><font>font12</font><textcolor>FF26181C</textcolor><label>$INFO[Window.Property(mots)]</label><autoscroll delay="5000" time="2500" repeat="5000">true</autoscroll></control>
+<control type="image"><left>1300</left><top>962</top><width>540</width><height>60</height><texture>plaque.png</texture><visible>!String.IsEmpty(Window.Property(etat))</visible></control>
+<control type="label"><left>1326</left><top>962</top><width>486</width><height>54</height><font>font12</font><textcolor>FFECAA3C</textcolor><align>center</align><aligny>center</aligny><label>$INFO[Window.Property(etat)]</label><scroll>true</scroll></control>
 
 </controls></window>

@@ -7,10 +7,11 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from . import collection, decors, fiche, infos, noms, wiki
-from .commun import ADDON, FANART, MEDIA, log
+from . import collection, decors, fiche, infos, motscles, noms, wiki
+from .commun import ADDON, AFFICHE_VIDE, FANART, MEDIA, log
 
 TITRE = 'Ça Cartoon'
+FENETRE_VIDEOS = 10025
 
 
 def url(**params):
@@ -65,7 +66,8 @@ FONDS_CATEGORIES = {'apparition': 'rideau', 'celebrite': 'ville', 'film': 'ville
 
 
 def vignette(icone, fond):
-    image = os.path.join(MEDIA, 'menus', icone + '.jpg')
+    """icone : une image du menu, ou l'adresse complète d'une autre image."""
+    image = icone if '/' in icone or '\\' in icone else os.path.join(MEDIA, 'menus', icone + '.jpg')
     return {'icon': image, 'thumb': image, 'fanart': fond}
 
 
@@ -123,6 +125,10 @@ def accueil(m, _):
     base = collection.Anecdotes()
     avec = [f for f in (base.pour(c) for c in liste) if f]
     m.dossier('Tous les cartoons (%d)' % len(liste), mode='liste')
+    m.dossier('Par personnage', 'Titi, Sam le Pirate, Coyote…', mode='mots', sorte='personnages',
+              icone='personnages', fond=decors.image('maison'))
+    m.dossier('Par thème', 'Musique, Noël, cinéma, western…', mode='mots', sorte='themes',
+              icone='themes', fond=decors.image('campagne'))
     m.dossier('Par année', mode='annees', icone='annees', fond=decors.image('rayons'))
     m.dossier('Par dossier', mode='dossiers', icone='dossiers', fond=decors.image('maison'))
     if avec:
@@ -133,7 +139,8 @@ def accueil(m, _):
         if n:
             m.dossier('%s (%d)' % (nom, n), mode='liste', filtre='cat', valeur=cat,
                       icone=cat, fond=decors.image(FONDS_CATEGORIES[cat]))
-    m.dossier('Rechercher', mode='recherche', icone='recherche', fond=decors.image('foret'))
+    m.dossier('Rechercher', 'Un titre, un personnage, un thème, une célébrité. On peut les combiner : « titi noël ».',
+              mode='recherche', icone='recherche', fond=decors.image('foret'))
     m.action('Un cartoon au hasard', mode='hasard', icone='hasard', fond=decors.image('desert'))
     m.action('Télécharger tous les visuels', 'Prépare affiches et images de toute la collection. '
              'Interruptible, et la reprise continue où elle en était.', mode='telecharger',
@@ -155,11 +162,11 @@ def filtrer(liste, base, p):
     if filtre == 'dossier':
         return [c for c in liste if valeur in c['dossiers']]
     if filtre == 'texte':
-        k = noms.cle(valeur)
-        if not k:
-            return []
-        return [c for c in liste if k in noms.cle(c['titre'])
-                or any(k in noms.cle(a['texte']) for a in (base.pour(c) or {}).get('anecdotes', []))]
+        return motscles.MotsCles().rechercher(
+            liste, valeur, lambda c: [a['texte'] for a in (base.pour(c) or {}).get('anecdotes', [])])
+    if filtre in motscles.SORTES:
+        mots = motscles.MotsCles()
+        return [c for c in liste if mots.a(c, filtre, valeur)]
     return liste
 
 
@@ -181,6 +188,34 @@ def _groupes(m, valeurs, filtre, icone, fond):
     m.fin(cache=False)
 
 
+def mots(m, p):
+    """La liste des personnages, ou celle des thèmes."""
+    sorte, base = p['sorte'], motscles.MotsCles()
+    trouves = base.compter(cartoons(), sorte)
+    if sorte == 'personnages':
+        # Les vedettes d'abord.
+        ordre = sorted(trouves, key=lambda k: (-len(trouves[k]), base.nom(sorte, k)))
+    else:
+        ordre = sorted(trouves, key=lambda k: noms.cle(base.nom(sorte, k)))
+    for k in ordre:
+        if sorte == 'themes':
+            icone = os.path.join(MEDIA, 'themes', k + '.jpg')
+        else:
+            icone = _portrait(trouves[k], k, base)
+        m.dossier('%s (%d)' % (base.nom(sorte, k), len(trouves[k])), mode='liste', filtre=sorte, valeur=k,
+                  icone=icone, fond=decors.pour(trouves[k][0]))
+    m.fin(cache=False)
+
+
+def _portrait(liste, personnage, base):
+    """L'image d'un cartoon déjà téléchargé où le personnage tient la vedette."""
+    for c in sorted(liste, key=lambda c: base.pour(c)['personnages'].index(personnage))[:12]:
+        v = infos.visuels(c, infos.en_cache(c))['vignette']
+        if v != AFFICHE_VIDE:
+            return v
+    return 'personnages'
+
+
 def annees(m, _):
     _groupes(m, [c['annee'] for c in cartoons()], 'annee', 'annees', decors.image('rayons'))
 
@@ -191,7 +226,7 @@ def dossiers(m, _):
 
 
 def recherche(m, _):
-    texte = xbmcgui.Dialog().input('Titre, personnage, célébrité…')
+    texte = xbmcgui.Dialog().input('Titre, personnage, thème, célébrité…')
     if not texte:
         return xbmcplugin.endOfDirectory(m.h, succeeded=False)
     liste(m, {'filtre': 'texte', 'valeur': texte})
@@ -219,8 +254,18 @@ def jouer(c):
 
 
 def montrer(c):
-    if c and fiche.ouvrir(c, collection.Anecdotes().pour(c)):
+    if not c:
+        return
+    choix = fiche.ouvrir(c, collection.Anecdotes().pour(c), motscles.MotsCles())
+    if choix == 'lire':
         jouer(c)
+    elif choix:
+        sorte, mot = choix
+        cible = url(mode='liste', filtre=sorte, valeur=mot)
+        if xbmcgui.getCurrentWindowId() == FENETRE_VIDEOS:
+            xbmc.executebuiltin('Container.Update(%s)' % cible)
+        else:
+            xbmc.executebuiltin('ActivateWindow(videos,%s,return)' % cible)
 
 
 def telecharger():
@@ -255,7 +300,7 @@ def telecharger():
     xbmc.executebuiltin('Container.Refresh')
 
 
-PAGES = {'': accueil, 'liste': liste, 'annees': annees, 'dossiers': dossiers, 'recherche': recherche}
+PAGES = {'': accueil, 'liste': liste, 'mots': mots, 'annees': annees, 'dossiers': dossiers, 'recherche': recherche}
 
 
 def run(argv):

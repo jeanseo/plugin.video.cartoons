@@ -8,7 +8,7 @@ from . import infos, lettrage, wiki
 from .commun import ADDON, CHEMIN, log
 
 RETOUR = (xbmcgui.ACTION_PREVIOUS_MENU, xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_STOP)
-LIRE, AFFICHES, FERMER = 9001, 9002, 9003
+LIRE, AFFICHES, FERMER, VOIR = 9001, 9002, 9003, 9004
 CARTES, GALERIE = 9100, 9200
 
 
@@ -41,7 +41,8 @@ class Fiche(xbmcgui.WindowXMLDialog):
     def __init__(self, *args, **kwargs):
         super().__init__()
         self.cartoon, self.anecdotes = kwargs['cartoon'], kwargs['anecdotes']
-        self.lire = False
+        self.mots = kwargs['mots']
+        self.choix = None
         self.galerie = []
         self.fermee = False
         self.prete = False
@@ -52,6 +53,9 @@ class Fiche(xbmcgui.WindowXMLDialog):
             return
         self.prete = True
         c = self.cartoon
+        lignes = [avant + ', '.join(liste) for avant, liste in (
+            ('Avec ', self.mots.noms(c, 'personnages')), ('Thèmes : ', self.mots.noms(c, 'themes'))) if liste]
+        self.setProperty('mots', '[CR]'.join(lignes))
         self.addControls(lettrage.composer(c['titre'], 634, 44, 1220, 150))
         self.biblio = infos.bibliotheque(c)
         trouve = infos.en_cache(c)
@@ -124,13 +128,26 @@ class Fiche(xbmcgui.WindowXMLDialog):
 
     def onClick(self, controle):
         if controle == LIRE:
-            self.lire = True
+            self.choix = 'lire'
             self.fermer()
         elif controle == AFFICHES:
             self.montrer()
         elif controle == GALERIE:
             self.montrer(self.getControl(GALERIE).getSelectedPosition())
+        elif controle == VOIR:
+            self.voir_aussi()
         elif controle == FERMER:
+            self.fermer()
+
+    def voir_aussi(self):
+        fiche = self.mots.pour(self.cartoon)
+        choix = [(s, m) for s in ('personnages', 'themes') for m in fiche[s]]
+        if not choix:
+            xbmcgui.Dialog().ok('Voir aussi', "Ce cartoon n'a pas encore de personnage ni de thème.")
+            return
+        n = xbmcgui.Dialog().select('Voir les autres cartoons', [self.mots.nom(s, m) for s, m in choix])
+        if n >= 0:
+            self.choix = choix[n]
             self.fermer()
 
     def fermer(self):
@@ -138,11 +155,11 @@ class Fiche(xbmcgui.WindowXMLDialog):
         self.close()
 
 
-def ouvrir(cartoon, anecdotes):
-    """Affiche la fiche. Retourne True si la lecture est demandée."""
+def ouvrir(cartoon, anecdotes, mots):
+    """Affiche la fiche. Retourne 'lire', un mot-clé choisi (sorte, mot), ou None."""
     f = Fiche('cacartoon-fiche.xml', CHEMIN, 'Default', '1080i',
-              cartoon=cartoon, anecdotes=anecdotes)
+              cartoon=cartoon, anecdotes=anecdotes, mots=mots)
     f.doModal()
-    lire = f.lire
+    choix = f.choix
     del f
-    return lire
+    return choix

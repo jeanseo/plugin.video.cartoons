@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.cacartoon" name="Ça Cartoon" version="0.2.0" provider-name="Ça Cartoon">
+<addon id="plugin.video.cacartoon" name="Ça Cartoon" version="0.3.0" provider-name="Ça Cartoon">
   <requires>
     <import addon="xbmc.python" version="3.0.1"/>
   </requires>
@@ -14,7 +14,8 @@
     <platform>all</platform>
     <license>MIT</license>
     <source>https://github.com/jeanseo/plugin.video.cartoons</source>
-    <news>0.2.0 : habillage rétro, décors peints, titres et boutons dessinés</news>
+    <news>0.3.0 : personnages et thèmes, recherche combinée
+0.2.0 : habillage rétro, décors peints, titres et boutons dessinés</news>
     <assets>
       <icon>resources/media/icone.png</icon>
       <fanart>resources/media/fond.jpg</fanart>
