@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr_fr\n"
+
+msgctxt "#30000"
+msgid "General"
+msgstr "Général"
+
+msgctxt "#30001"
+msgid "Cartoon folder"
+msgstr "Dossier des cartoons"
+
+msgctxt "#30002"
+msgid "The folder is scanned with all its subfolders."
+msgstr "Le dossier est parcouru avec tous ses sous-dossiers."
+
+msgctxt "#30003"
+msgid "Look for artwork online"
+msgstr "Chercher les visuels sur Internet"
+
+msgctxt "#30004"
+msgid "Posters and stills come from Wikipedia and Fandom wikis."
+msgstr "Affiches et images viennent de Wikipédia et des wikis Fandom."
+
+msgctxt "#30005"
+msgid "Add wiki notes (in English)"
+msgstr "Ajouter les notes du wiki (en anglais)"
+
+msgctxt "#30006"
+msgid "Adds trivia from Fandom wikis to the French ones."
+msgstr "Complète les anecdotes françaises avec celles des wikis Fandom."
+
+msgctxt "#30007"
+msgid "Open lists as a poster wall"
+msgstr "Ouvrir les listes en vue affiches"
+
+msgctxt "#30008"
+msgid "Turn off to keep your own view (Estuary skin)."
+msgstr "À désactiver pour garder la vue de votre choix (habillage Estuary)."
+
+msgctxt "#30009"
+msgid "Painted cartoon backgrounds"
+msgstr "Décors peints en fond"
+
+msgctxt "#30010"
+msgid "Turn off to use stills from the cartoons instead."
+msgstr "À désactiver pour voir des images des cartoons à la place."

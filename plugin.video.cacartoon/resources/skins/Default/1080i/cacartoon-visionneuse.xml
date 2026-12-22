@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+<defaultcontrol always="true">9300</defaultcontrol>
+<controls>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="FF0C0709">blanc.png</texture></control>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><aspectratio>scale</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[Window.Property(fond)]</texture></control>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="B0120A0D">blanc.png</texture></control>
+
+<control type="fixedlist" id="9300"><left>0</left><top>0</top><width>1920</width><height>1000</height><onleft>9300</onleft><onright>9300</onright><orientation>horizontal</orientation><focusposition>0</focusposition><movement>0</movement><scrolltime>300</scrolltime>
+<itemlayout width="1920" height="1000"><control type="image"><left>60</left><top>40</top><width>1800</width><height>940</height><aspectratio>keep</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+</itemlayout>
+<focusedlayout width="1920" height="1000"><control type="image"><left>60</left><top>40</top><width>1800</width><height>940</height><aspectratio>keep</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+</focusedlayout>
+</control>
+<control type="label"><left>60</left><top>1005</top><width>1400</width><height>50</height><font>font13</font><textcolor>FFF7E8C8</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Container(9300).ListItem.Label]</label></control>
+<control type="label"><left>1460</left><top>1005</top><width>400</width><height>50</height><font>font13</font><textcolor>FFECAA3C</textcolor><align>right</align><aligny>center</aligny><label>$INFO[Container(9300).ListItem.Label2]</label></control>
+
+</controls></window>

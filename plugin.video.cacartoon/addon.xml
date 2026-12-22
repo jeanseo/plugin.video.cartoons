@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.cacartoon" name="Ça Cartoon" version="0.2.0" provider-name="Ça Cartoon">
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+  </requires>
+  <extension point="xbmc.python.pluginsource" library="main.py">
+    <provides>video</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="fr_FR">Vos vieux cartoons, avec leurs affiches et leurs anecdotes</summary>
+    <summary lang="en_GB">Your classic cartoons, with posters and trivia</summary>
+    <description lang="fr_FR">Parcourt votre dossier de cartoons et ouvre pour chacun une fiche illustrée : affiches d'époque, cartons de titre, images, et anecdotes (célébrités caricaturées, clins d'œil à des films, premières apparitions, Oscars).</description>
+    <description lang="en_GB">Browses your cartoon folder and opens an illustrated page for each short: vintage posters, title cards, stills and trivia (in French).</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/jeanseo/plugin.video.cartoons</source>
+    <news>0.2.0 : habillage rétro, décors peints, titres et boutons dessinés</news>
+    <assets>
+      <icon>resources/media/icone.png</icon>
+      <fanart>resources/media/fond.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

@@ -1,0 +1,31 @@
+# Ça Cartoon
+
+Extension vidéo pour Kodi 20 ou plus récent. Elle parcourt un dossier de vieux cartoons (Looney Tunes, Tom et Jerry, Tex Avery…) et ouvre pour chacun une fiche illustrée : affiches d'époque, images, et anecdotes en français (célébrités caricaturées, clins d'œil à des films, premières apparitions, Oscars).
+
+![Écran titre](images/titre.jpg)
+
+![Une fiche](images/fiche.jpg)
+
+## Installer
+
+1. Téléchargez `plugin.video.cacartoon-0.2.0.zip` depuis la page [Releases](https://github.com/jeanseo/plugin.video.cartoons/releases/latest).
+2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
+3. Au premier lancement, choisissez le dossier de vos cartoons.
+
+L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que vous possédez déjà. Elle a été testée avec Kodi 20.5.
+
+## Contenu du dépôt
+
+- `plugin.video.cacartoon/` : l'extension.
+- `outils/` : les scripts qui fabriquent les données (`build_data.py`, `annees.py`), l'écran de la fiche (`skin.py`) et les décors (`retro/`). Les scripts de `retro/` se lancent depuis leur dossier : `decors.py`, puis `habillage.py lettres`. Il faut Pillow, NumPy, fontTools et Google Chrome.
+
+![Les décors](images/decors.jpg)
+
+## Sources et licences
+
+- Code, décors et textes : licence MIT (voir `LICENSE`).
+- Polices Chango et Lobster : licence SIL OFL 1.1 (voir `outils/retro/OFL-*.txt`).
+- Les anecdotes sont rédigées d'après Wikipédia et les wikis Fandom. Chacune indique sa page source dans `anecdotes.json`.
+- Les affiches et images des cartoons ne sont pas dans ce dépôt. L'extension les cherche en ligne, et elles restent la propriété de leurs ayants droit.
+
+Projet non officiel, sans lien avec Warner Bros., MGM ni Kodi.

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+<defaultcontrol always="true">9001</defaultcontrol>
+<coordinates><left>0</left><top>0</top></coordinates>
+<controls>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="FF180E12">blanc.png</texture></control>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><aspectratio>scale</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[Window.Property(fond)]</texture></control>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="30180E12">blanc.png</texture></control>
+
+<control type="image"><left>54</left><top>60</top><width>540</width><height>800</height><texture>papier-affiche.png</texture></control>
+<control type="image"><left>88</left><top>94</top><width>464</width><height>722</height><aspectratio>keep</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[Window.Property(affiche)]</texture></control>
+
+<control type="image"><left>632</left><top>196</top><width>1216</width><height>60</height><texture>ruban.png</texture></control>
+<control type="label"><left>676</left><top>198</top><width>1128</width><height>54</height><font>font13</font><textcolor>FFFFF0CC</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Window.Property(ligne)]</label></control>
+
+<control type="button" id="9001"><left>634</left><top>262</top><width>270</width><height>92</height><label></label><texturefocus>lire-focus.png</texturefocus><texturenofocus>lire.png</texturenofocus><onleft>9003</onleft><onright>9002</onright><onup>9200</onup><ondown>9100</ondown></control>
+<control type="button" id="9002"><left>914</left><top>262</top><width>400</width><height>92</height><label></label><texturefocus>affiches-focus.png</texturefocus><texturenofocus>affiches.png</texturenofocus><onleft>9001</onleft><onright>9003</onright><onup>9200</onup><ondown>9100</ondown></control>
+<control type="button" id="9003"><left>1324</left><top>262</top><width>270</width><height>92</height><label></label><texturefocus>fermer-focus.png</texturefocus><texturenofocus>fermer.png</texturenofocus><onleft>9002</onleft><onright>9001</onright><onup>9200</onup><ondown>9100</ondown></control>
+
+<control type="fixedlist" id="9100"><left>632</left><top>358</top><width>1216</width><height>346</height><onup>9001</onup><ondown>9200</ondown><onleft>9100</onleft><onright>9100</onright><orientation>horizontal</orientation><focusposition>0</focusposition><movement>0</movement><scrolltime>250</scrolltime>
+<itemlayout width="1216" height="346"><control type="image"><left>0</left><top>0</top><width>1216</width><height>346</height><texture>papier-carte.png</texture></control>
+<control type="image"><left>24</left><top>24</top><width>600</width><height>72</height><texture>$INFO[ListItem.Art(thumb)]</texture></control>
+<control type="label"><left>960</left><top>36</top><width>200</width><height>44</height><font>font13</font><textcolor>FF7A4A30</textcolor><align>right</align><aligny>center</aligny><label>$INFO[ListItem.Label2]</label></control>
+<control type="textbox"><left>48</left><top>104</top><width>1110</width><height>208</height><font>font13</font><textcolor>FF26181C</textcolor><label>$INFO[ListItem.Property(texte)]</label><autoscroll delay="6000" time="2500" repeat="6000">true</autoscroll></control>
+</itemlayout>
+<focusedlayout width="1216" height="346"><control type="image"><left>0</left><top>0</top><width>1216</width><height>346</height><texture>papier-carte.png</texture></control>
+<control type="image"><left>0</left><top>0</top><width>1216</width><height>346</height><texture>papier-carte-focus.png</texture><visible>Control.HasFocus(9100)</visible></control>
+<control type="image"><left>24</left><top>24</top><width>600</width><height>72</height><texture>$INFO[ListItem.Art(thumb)]</texture></control>
+<control type="label"><left>960</left><top>36</top><width>200</width><height>44</height><font>font13</font><textcolor>FF7A4A30</textcolor><align>right</align><aligny>center</aligny><label>$INFO[ListItem.Label2]</label></control>
+<control type="textbox"><left>48</left><top>104</top><width>1110</width><height>208</height><font>font13</font><textcolor>FF26181C</textcolor><label>$INFO[ListItem.Property(texte)]</label><autoscroll delay="6000" time="2500" repeat="6000">true</autoscroll></control>
+</focusedlayout>
+</control>
+<control type="list" id="9200"><left>632</left><top>728</top><width>1216</width><height>216</height><onup>9100</onup><ondown>9001</ondown><onleft>9200</onleft><onright>9200</onright><orientation>horizontal</orientation><scrolltime>200</scrolltime>
+<itemlayout width="304" height="216"><control type="image"><left>0</left><top>0</top><width>300</width><height>216</height><texture>photo.png</texture></control>
+<control type="image"><left>19</left><top>19</top><width>254</width><height>170</height><aspectratio>scale</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+</itemlayout>
+<focusedlayout width="304" height="216"><control type="image"><left>0</left><top>0</top><width>300</width><height>216</height><texture>photo.png</texture></control>
+<control type="image"><left>0</left><top>0</top><width>300</width><height>216</height><texture>photo-focus.png</texture><visible>Control.HasFocus(9200)</visible></control>
+<control type="image"><left>19</left><top>19</top><width>254</width><height>170</height><aspectratio>scale</aspectratio><fadetime>250</fadetime><texture background="true">$INFO[ListItem.Art(thumb)]</texture></control>
+</focusedlayout>
+</control>
+<control type="image"><left>632</left><top>962</top><width>540</width><height>60</height><texture>plaque.png</texture><visible>[Control.HasFocus(9100) + Integer.IsGreater(Container(9100).NumItems,1)] | [Control.HasFocus(9200) + !String.IsEmpty(Container(9200).ListItem.Label)]</visible></control>
+
+<control type="label"><left>660</left><top>962</top><width>480</width><height>54</height><font>font12</font><textcolor>FFF7E8C8</textcolor><align>center</align><aligny>center</aligny><label>Gauche et droite pour changer</label><visible>Control.HasFocus(9100) + Integer.IsGreater(Container(9100).NumItems,1)</visible></control>
+
+<control type="label"><left>660</left><top>962</top><width>480</width><height>54</height><font>font12</font><textcolor>FFF7E8C8</textcolor><align>center</align><aligny>center</aligny><label>$INFO[Container(9200).ListItem.Label]</label><visible>Control.HasFocus(9200)</visible></control>
+
+<control type="image"><left>54</left><top>880</top><width>540</width><height>60</height><texture>plaque.png</texture><visible>!String.IsEmpty(Window.Property(etat))</visible></control>
+<control type="label"><left>80</left><top>880</top><width>486</width><height>54</height><font>font12</font><textcolor>FFECAA3C</textcolor><align>center</align><aligny>center</aligny><label>$INFO[Window.Property(etat)]</label><scroll>true</scroll></control>
+
+</controls></window>
