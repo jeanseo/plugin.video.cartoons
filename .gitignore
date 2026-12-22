@@ -1,5 +1,4 @@
 __pycache__/
-*.zip
 outils/retro/*.html
 outils/retro/*.png
 outils/retro/*.jpg

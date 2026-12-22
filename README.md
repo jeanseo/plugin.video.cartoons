@@ -8,7 +8,7 @@ Extension vidéo pour Kodi 20 ou plus récent. Elle parcourt un dossier de vieux
 
 ## Installer
 
-1. Téléchargez `plugin.video.cacartoon-0.2.0.zip` depuis la page [Releases](https://github.com/jeanseo/plugin.video.cartoons/releases/latest).
+1. Téléchargez `plugin.video.cacartoon-0.2.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.2.0.zip)).
 2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
 3. Au premier lancement, choisissez le dossier de vos cartoons.
 
@@ -17,6 +17,7 @@ L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que v
 ## Contenu du dépôt
 
 - `plugin.video.cacartoon/` : l'extension.
+- `zip/` : l'extension prête à installer.
 - `outils/` : les scripts qui fabriquent les données (`build_data.py`, `annees.py`), l'écran de la fiche (`skin.py`) et les décors (`retro/`). Les scripts de `retro/` se lancent depuis leur dossier : `decors.py`, puis `habillage.py lettres`. Il faut Pillow, NumPy, fontTools et Google Chrome.
 
 ![Les décors](images/decors.jpg)
