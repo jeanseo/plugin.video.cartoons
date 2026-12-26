@@ -7,14 +7,6 @@ msgctxt "#30000"
 msgid "General"
 msgstr ""
 
-msgctxt "#30001"
-msgid "Cartoon folder"
-msgstr ""
-
-msgctxt "#30002"
-msgid "The folder is scanned with all its subfolders."
-msgstr ""
-
 msgctxt "#30003"
 msgid "Look for artwork online"
 msgstr ""

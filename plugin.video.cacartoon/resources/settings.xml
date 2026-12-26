@@ -3,12 +3,6 @@
   <section id="plugin.video.cacartoon">
     <category id="general" label="30000">
       <group id="1">
-        <setting id="dossier" type="path" label="30001" help="30002">
-          <level>0</level>
-          <default/>
-          <constraints><allowempty>true</allowempty><writable>false</writable></constraints>
-          <control type="button" format="path"><heading>30001</heading></control>
-        </setting>
         <setting id="en_ligne" type="boolean" label="30003" help="30004">
           <level>0</level>
           <default>true</default>

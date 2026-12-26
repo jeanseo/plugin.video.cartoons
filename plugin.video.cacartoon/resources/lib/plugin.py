@@ -1,6 +1,7 @@
 """Menus du plugin."""
 import os
 import random
+import time
 import urllib.parse
 
 import xbmc
@@ -18,47 +19,19 @@ def url(**params):
     return 'plugin://plugin.video.cacartoon/?' + urllib.parse.urlencode(params)
 
 
-def choisir_dossier():
-    if not xbmcgui.Dialog().yesno(TITRE, 'Où sont vos cartoons ? Choisissez le dossier qui les contient tous.',
-                                  yeslabel='Choisir', nolabel='Plus tard'):
-        return ''
-    dossier = xbmcgui.Dialog().browseSingle(0, 'Dossier des cartoons', 'video')
-    if dossier:
-        ADDON.setSetting('dossier', dossier)
-    return dossier
+_LISTE = []
 
 
-def cartoons(forcer=False):
-    racine = ADDON.getSetting('dossier') or choisir_dossier()
-    if not racine:
-        return []
-    liste = None if forcer else collection.charger(racine)
-    if liste is not None:
-        return liste
-    barre = xbmcgui.DialogProgress()
-    barre.create(TITRE, 'Lecture du dossier…')
-    annule = []
+def cartoons():
+    """Les cartoons de la médiathèque, lus une fois par appel du plugin."""
+    if not _LISTE:
+        _LISTE.extend(collection.depuis_mediatheque())
+        log('%d cartoons dans la médiathèque' % len(_LISTE), xbmc.LOGDEBUG)
+    return _LISTE
 
-    def avancement(dossier):
-        barre.update(0, os.path.basename(dossier.rstrip('/\\')) or dossier)
-        if barre.iscanceled():
-            annule.append(1)
-            return False
-        return True
 
-    try:
-        liste = collection.scanner(racine, avancement)
-    finally:
-        barre.close()
-    # Un parcours interrompu, ou un partage réseau éteint, n'écrase pas l'index.
-    if annule:
-        return collection.charger(racine) or liste
-    if not liste:
-        xbmcgui.Dialog().ok(TITRE, 'Aucune vidéo trouvée dans ce dossier. Vérifiez que le partage est bien allumé.')
-        return collection.charger(racine) or []
-    collection.enregistrer(racine, liste)
-    log('%d cartoons trouvés' % len(liste))
-    return liste
+def noms_series():
+    return ', '.join(s['nom'] for s in collection.SERIES)
 
 
 FONDS_CATEGORIES = {'apparition': 'rideau', 'celebrite': 'ville', 'film': 'ville', 'prix': 'rayons',
@@ -92,8 +65,8 @@ class Menu:
         f = base.pour(c)
         v = infos.visuels(c, infos.en_cache(c))
         item = xbmcgui.ListItem(c['titre'])
-        item.setArt({'poster': v['affiche'], 'thumb': v['vignette'], 'icon': v['vignette'],
-                     'fanart': v['fond']})
+        # Pas d'affiche : Estuary la préférerait à la vignette, en case verticale.
+        item.setArt({'thumb': v['vignette'], 'icon': v['vignette'], 'fanart': v['fond']})
         tag = item.getVideoInfoTag()
         tag.setMediaType('video')
         tag.setTitle(c['titre'])
@@ -102,7 +75,12 @@ class Menu:
         tag.setPlot('\n\n'.join(a['texte'] for a in f['anecdotes']) if f else '')
         if f:
             tag.setTagLine('%d anecdote%s' % (len(f['anecdotes']), 's' * (len(f['anecdotes']) > 1)))
-        item.addContextMenuItems([('Lire directement', 'RunPlugin(%s)' % url(mode='lire', id=c['id']))])
+        tag.setPlaycount(c.get('vu', 0))
+        if c.get('reprise'):
+            tag.setResumePoint(*c['reprise'])
+        vu = ('Marquer comme non vu', 'nonvu') if c.get('vu') else ('Marquer comme vu', 'vu')
+        item.addContextMenuItems([('Lire directement', 'RunPlugin(%s)' % url(mode='lire', id=c['id'])),
+                                  (vu[0], 'RunPlugin(%s)' % url(mode=vu[1], id=c['id']))])
         xbmcplugin.addDirectoryItem(self.h, url(mode='fiche', id=c['id']), item, False)
 
     def fin(self, contenu='', tris=(), cache=True):
@@ -111,7 +89,7 @@ class Menu:
         for t in tris:
             xbmcplugin.addSortMethod(self.h, t)
         xbmcplugin.endOfDirectory(self.h, cacheToDisc=cache)
-        # Vue « Mur d'infos » d'Estuary : les affiches, avec les anecdotes à côté.
+        # Vue « Mur d'infos » d'Estuary : les vignettes, avec les anecdotes à côté.
         if contenu and ADDON.getSettingBool('vue_affiches') and xbmc.getSkinDir() == 'skin.estuary':
             xbmc.sleep(200)
             xbmc.executebuiltin('Container.SetViewMode(54)')
@@ -120,17 +98,24 @@ class Menu:
 def accueil(m, _):
     liste = cartoons()
     if not liste:
-        m.action('Choisir le dossier des cartoons', mode='choisir', icone='choisir', fond=decors.image('maison'))
+        m.action('Aucun cartoon dans la médiathèque',
+                 'Ajoutez vos cartoons à la médiathèque comme séries TV, avec le scraper The TVDB. '
+                 'Séries reconnues : %s.' % noms_series(),
+                 mode='relire', icone='choisir', fond=decors.image('maison'))
         return m.fin(cache=False)
     base = collection.Anecdotes()
     avec = [f for f in (base.pour(c) for c in liste) if f]
     m.dossier('Tous les cartoons (%d)' % len(liste), mode='liste')
+    pas_vus = sum(1 for c in liste if not c.get('vu'))
+    if pas_vus:
+        m.dossier('Pas encore vus (%d)' % pas_vus, mode='liste', filtre='pasvus')
     m.dossier('Par personnage', 'Titi, Sam le Pirate, Coyote…', mode='mots', sorte='personnages',
               icone='personnages', fond=decors.image('maison'))
     m.dossier('Par thème', 'Musique, Noël, cinéma, western…', mode='mots', sorte='themes',
               icone='themes', fond=decors.image('campagne'))
     m.dossier('Par année', mode='annees', icone='annees', fond=decors.image('rayons'))
-    m.dossier('Par dossier', mode='dossiers', icone='dossiers', fond=decors.image('maison'))
+    if len({c['serie'] for c in liste}) > 1:
+        m.dossier('Par série', mode='series', icone='dossiers', fond=decors.image('maison'))
     if avec:
         m.dossier('Avec anecdotes (%d)' % len(avec), mode='liste', filtre='anecdotes',
                   icone='anecdotes', fond=decors.image('iris'))
@@ -145,13 +130,16 @@ def accueil(m, _):
     m.action('Télécharger tous les visuels', 'Prépare affiches et images de toute la collection. '
              'Interruptible, et la reprise continue où elle en était.', mode='telecharger',
              icone='telecharger', fond=decors.image('campagne'))
-    m.action('Relire le dossier', 'À faire après avoir ajouté des cartoons.', mode='relire',
+    m.action('Mettre à jour la médiathèque', 'À faire après avoir ajouté des cartoons. '
+             'Séries reconnues : %s.' % noms_series(), mode='relire',
              icone='relire', fond=decors.image('campagne'))
     m.fin(cache=False)
 
 
 def filtrer(liste, base, p):
     filtre, valeur = p.get('filtre'), p.get('valeur', '')
+    if filtre == 'pasvus':
+        return [c for c in liste if not c.get('vu')]
     if filtre == 'anecdotes':
         return [c for c in liste if base.pour(c)]
     if filtre == 'cat':
@@ -159,8 +147,8 @@ def filtrer(liste, base, p):
                 if any(a['cat'] == valeur for a in (base.pour(c) or {}).get('anecdotes', []))]
     if filtre == 'annee':
         return [c for c in liste if c['annee'] == int(valeur)]
-    if filtre == 'dossier':
-        return [c for c in liste if valeur in c['dossiers']]
+    if filtre == 'serie':
+        return [c for c in liste if c['serie'] == valeur]
     if filtre == 'texte':
         return motscles.MotsCles().rechercher(
             liste, valeur, lambda c: [a['texte'] for a in (base.pour(c) or {}).get('anecdotes', [])])
@@ -172,10 +160,87 @@ def filtrer(liste, base, p):
 
 def liste(m, p):
     base = collection.Anecdotes()
-    for c in filtrer(cartoons(), base, p):
+    trouves = filtrer(cartoons(), base, p)
+    for c in trouves:
         m.cartoon(c, base)
-    m.fin('movies', (xbmcplugin.SORT_METHOD_UNSORTED, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE,
+    # « videos » : cases horizontales dans le Mur d'infos d'Estuary, proches du 4/3 des cartoons.
+    m.fin('videos', (xbmcplugin.SORT_METHOD_UNSORTED, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE,
                      xbmcplugin.SORT_METHOD_VIDEO_YEAR), cache=False)
+    demander_visuels(trouves)
+
+
+# Téléchargement des visuels en arrière-plan. L'état est gardé dans les propriétés de la
+# fenêtre d'accueil de Kodi, partagées par tous les appels du plugin et effacées au redémarrage.
+ACCUEIL = 10000
+FILE, ACTIF, ECHECS = 'cacartoon.file', 'cacartoon.actif', 'cacartoon.echecs'
+RAFRAICHIR_TOUTES = 10  # secondes
+PAUSE = 1.5  # secondes entre deux cartoons, pour ménager Wikipédia
+
+
+def demander_visuels(liste):
+    """Met en file les cartoons affichés sans visuels, et lance le téléchargement si besoin."""
+    if not ADDON.getSettingBool('en_ligne'):
+        return
+    w = xbmcgui.Window(ACCUEIL)
+    echecs = set(w.getProperty(ECHECS).split())
+    manquants = [c['id'] for c in liste if c['id'] not in echecs and infos.en_cache(c) is None]
+    # La liste affichée passe avant celle d'avant : on remplace la file.
+    w.setProperty(FILE, ' '.join(manquants))
+    if manquants and not w.getProperty(ACTIF):
+        w.setProperty(ACTIF, '1')
+        xbmc.executebuiltin('RunPlugin(%s)' % url(mode='fond'))
+
+
+def _rafraichir_liste():
+    """Rafraîchit la liste de cartoons si elle est toujours à l'écran."""
+    chemin = xbmc.getInfoLabel('Container.FolderPath')
+    if (xbmc.getCondVisibility('Window.IsActive(videos)') and chemin.startswith('plugin://plugin.video.cacartoon/')
+            and 'mode=liste' in chemin):
+        xbmc.executebuiltin('Container.Refresh')
+
+
+def telecharger_en_fond():
+    w = xbmcgui.Window(ACCUEIL)
+    moniteur = xbmc.Monitor()
+    par_id = {c['id']: c for c in cartoons()}
+    faits, de_suite, dernier = 0, 0, time.time()
+    try:
+        while not moniteur.abortRequested():
+            file = w.getProperty(FILE).split()
+            if not file:
+                break
+            w.setProperty(FILE, ' '.join(file[1:]))
+            c = par_id.get(file[0])
+            if not c or infos.en_cache(c) is not None:
+                continue
+            try:
+                trouve = infos.telecharger(c)
+                if trouve.get('partiel'):
+                    raise wiki.Injoignable('un wiki n\'a pas répondu')
+                de_suite, faits = 0, faits + 1
+            except wiki.Ralenti as e:
+                # Le cartoon repasse en tête de file, et on patiente le temps demandé.
+                log('%s : %s' % (c['titre'], e), xbmc.LOGINFO)
+                w.setProperty(FILE, ' '.join([c['id']] + w.getProperty(FILE).split()))
+                if moniteur.waitForAbort(e.attente):
+                    break
+                continue
+            except wiki.Injoignable as e:
+                # Écarté jusqu'au redémarrage de Kodi, pour ne pas le redemander à chaque rafraîchissement.
+                w.setProperty(ECHECS, (w.getProperty(ECHECS) + ' ' + c['id']).strip())
+                log('%s : %s' % (c['titre'], e), xbmc.LOGWARNING)
+                de_suite += 1
+                if de_suite >= 5:
+                    log('Les wikis ne répondent plus, téléchargement en arrière-plan arrêté', xbmc.LOGWARNING)
+                    break
+            if faits and time.time() - dernier >= RAFRAICHIR_TOUTES:
+                _rafraichir_liste()
+                faits, dernier = 0, time.time()
+            moniteur.waitForAbort(PAUSE)
+    finally:
+        w.clearProperty(ACTIF)
+    if faits:
+        _rafraichir_liste()
 
 
 def _groupes(m, valeurs, filtre, icone, fond):
@@ -220,9 +285,8 @@ def annees(m, _):
     _groupes(m, [c['annee'] for c in cartoons()], 'annee', 'annees', decors.image('rayons'))
 
 
-def dossiers(m, _):
-    _groupes(m, [d for c in cartoons() for d in c['dossiers']], 'dossier',
-             'dossiers', decors.image('maison'))
+def series(m, _):
+    _groupes(m, [c['serie'] for c in cartoons()], 'serie', 'dossiers', decors.image('maison'))
 
 
 def recherche(m, _):
@@ -240,7 +304,7 @@ def jouer(c):
     fichiers = c['fichiers']
     n = 0
     if len(fichiers) > 1:
-        n = xbmcgui.Dialog().select('Quelle version ?', ['%s  ·  %s' % (f['dossier'], f['nom']) for f in fichiers])
+        n = xbmcgui.Dialog().select('Quelle version ?', [f['nom'] for f in fichiers])
         if n < 0:
             return
     item = xbmcgui.ListItem(c['titre'], path=fichiers[n]['chemin'])
@@ -250,6 +314,16 @@ def jouer(c):
     tag.setTitle(c['titre'])
     if c['annee']:
         tag.setYear(c['annee'])
+    # Rattachée à son épisode, la lecture met à jour « vu » et la reprise dans la médiathèque.
+    tag.setMediaType('episode')
+    tag.setDbId(fichiers[n]['episodeid'])
+    if c.get('reprise'):
+        position = int(c['reprise'][0])
+        choix = xbmcgui.Dialog().contextmenu(['Reprendre à %d:%02d' % divmod(position, 60), 'Depuis le début'])
+        if choix < 0:
+            return
+        if choix == 0:
+            item.setProperty('StartOffset', str(position))
     xbmc.Player().play(fichiers[n]['chemin'], item)
 
 
@@ -283,15 +357,27 @@ def telecharger():
         if barre.iscanceled() or moniteur.abortRequested():
             break
         barre.update(int(100 * n / len(reste)), '%s\n%d / %d' % (c['titre'], n + 1, len(reste)))
-        try:
-            infos.telecharger(c)
-            echecs, faits = 0, faits + 1
-        except wiki.Injoignable as e:
-            log('%s : %s' % (c['titre'], e), xbmc.LOGWARNING)
-            echecs += 1
-            if echecs >= 5:
-                break
-        moniteur.waitForAbort(0.5)
+        while True:
+            try:
+                infos.telecharger(c)
+                echecs, faits = 0, faits + 1
+            except wiki.Ralenti as e:
+                # Wikipédia demande d'attendre : on patiente puis on redemande le même cartoon.
+                fin = time.time() + e.attente
+                while time.time() < fin and not barre.iscanceled() and not moniteur.abortRequested():
+                    barre.update(int(100 * n / len(reste)), '%s\nWikipédia demande une pause : %d s'
+                                 % (c['titre'], fin - time.time()))
+                    moniteur.waitForAbort(1)
+                if barre.iscanceled() or moniteur.abortRequested():
+                    break
+                continue
+            except wiki.Injoignable as e:
+                log('%s : %s' % (c['titre'], e), xbmc.LOGWARNING)
+                echecs += 1
+            break
+        if echecs >= 5:
+            break
+        moniteur.waitForAbort(PAUSE)
     barre.close()
     if echecs >= 5:
         xbmcgui.Dialog().ok(TITRE, 'Les wikis ne répondent plus. Relancez plus tard, la reprise continuera ici.')
@@ -300,7 +386,7 @@ def telecharger():
     xbmc.executebuiltin('Container.Refresh')
 
 
-PAGES = {'': accueil, 'liste': liste, 'mots': mots, 'annees': annees, 'dossiers': dossiers, 'recherche': recherche}
+PAGES = {'': accueil, 'liste': liste, 'mots': mots, 'annees': annees, 'series': series, 'recherche': recherche}
 
 
 def run(argv):
@@ -308,9 +394,18 @@ def run(argv):
     p = dict(urllib.parse.parse_qsl(argv[2].lstrip('?'))) if len(argv) > 2 else {}
     mode = p.get('mode', '')
     if mode in PAGES:
-        PAGES[mode](Menu(poignee), p)
-    elif mode == 'fiche':
+        return PAGES[mode](Menu(poignee), p)
+    if poignee >= 0:
+        # Une action ouverte comme une page (par JSON-RPC, par exemple) doit quand même
+        # rendre une liste à Kodi, sinon il attend en vain et peut planter.
+        xbmcplugin.endOfDirectory(poignee, succeeded=False)
+    if mode == 'fiche':
         montrer(trouver(p['id']))
+    elif mode in ('vu', 'nonvu'):
+        c = trouver(p['id'])
+        if c:
+            collection.marquer(c, mode == 'vu')
+            xbmc.executebuiltin('Container.Refresh')
     elif mode == 'lire':
         c = trouver(p['id'])
         if c:
@@ -319,12 +414,12 @@ def run(argv):
         tous = cartoons()
         if tous:
             montrer(random.choice(tous))
+    elif mode == 'fond':
+        telecharger_en_fond()
     elif mode == 'telecharger':
         telecharger()
     elif mode == 'relire':
-        n = len(cartoons(forcer=True))
-        xbmcgui.Dialog().notification(TITRE, '%d cartoons' % n, os.path.join(MEDIA, 'icone.png'))
-        xbmc.executebuiltin('Container.Refresh')
-    elif mode == 'choisir':
-        if choisir_dossier():
-            xbmc.executebuiltin('Container.Refresh')
+        # La fin de la mise à jour n'est pas signalée ici : Kodi rafraîchit la page de lui-même.
+        xbmc.executebuiltin('UpdateLibrary(video)')
+        xbmcgui.Dialog().notification(TITRE, 'Mise à jour de la médiathèque lancée',
+                                      os.path.join(MEDIA, 'icone.png'))

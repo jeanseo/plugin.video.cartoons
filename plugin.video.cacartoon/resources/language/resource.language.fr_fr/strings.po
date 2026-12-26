@@ -7,14 +7,6 @@ msgctxt "#30000"
 msgid "General"
 msgstr "Général"
 
-msgctxt "#30001"
-msgid "Cartoon folder"
-msgstr "Dossier des cartoons"
-
-msgctxt "#30002"
-msgid "The folder is scanned with all its subfolders."
-msgstr "Le dossier est parcouru avec tous ses sous-dossiers."
-
 msgctxt "#30003"
 msgid "Look for artwork online"
 msgstr "Chercher les visuels sur Internet"

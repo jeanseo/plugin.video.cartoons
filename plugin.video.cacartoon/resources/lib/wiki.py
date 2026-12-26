@@ -6,6 +6,7 @@ import difflib
 import html
 import json
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -35,6 +36,14 @@ class Injoignable(Exception):
     pass
 
 
+class Ralenti(Injoignable):
+    """Le wiki demande d'attendre (HTTP 429) : ce n'est pas une panne."""
+
+    def __init__(self, attente):
+        Injoignable.__init__(self, 'trop de requêtes, attendre %d s' % attente)
+        self.attente = attente
+
+
 def appeler(api, **params):
     params.update(format='json', formatversion='2')
     requete = urllib.request.Request(api + '?' + urllib.parse.urlencode(params),
@@ -42,6 +51,14 @@ def appeler(api, **params):
     try:
         with urllib.request.urlopen(requete, timeout=12) as r:
             return json.loads(r.read().decode('utf-8'))
+    except urllib.error.HTTPError as e:
+        if e.code == 429:
+            try:
+                attente = int(e.headers.get('Retry-After', 0))
+            except ValueError:
+                attente = 0
+            raise Ralenti(max(attente, 30))
+        raise Injoignable(str(e))
     except (OSError, ValueError) as e:
         raise Injoignable(str(e))
 
@@ -182,7 +199,7 @@ def chercher(cartoon, avec_notes=True):
     """Tout ce que les wikis savent d'un cartoon. Lève Injoignable sans réseau."""
     resultat = {'images': [], 'resume': '', 'langue': '', 'notes': [], 'source': '', 'titre_fr': ''}
     vues = set()
-    echecs = 0
+    echecs = ralenti = 0
 
     def ajouter(liste):
         for i in liste:
@@ -198,6 +215,8 @@ def chercher(cartoon, avec_notes=True):
                 ajouter(images(fandom, titre))
                 if avec_notes:
                     resultat['notes'] = notes(fandom, titre)
+        except Ralenti as e:
+            ralenti = max(ralenti, e.attente)
         except Injoignable:
             echecs += 1
     try:
@@ -210,8 +229,13 @@ def chercher(cartoon, avec_notes=True):
                 titre_fr = re.sub(r'\s*\([^)]*\)$', '', liens[0]['title'])
                 resultat['titre_fr'] = titre_fr if titre_fr != cartoon['titre'] else ''
             ajouter(images(WIKI_EN, page['title']))
+    except Ralenti as e:
+        ralenti = max(ralenti, e.attente)
     except Injoignable:
         echecs += 1
+    if ralenti:
+        # Rien n'est gardé : le cartoon sera redemandé après l'attente.
+        raise Ralenti(ralenti)
     if echecs:
         # Un wiki muet ne doit pas figer un résultat incomplet dans le cache.
         if not resultat['images'] and not resultat['resume']:

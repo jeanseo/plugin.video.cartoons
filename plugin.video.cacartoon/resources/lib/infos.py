@@ -1,12 +1,14 @@
-"""Assemble ce qui est connu d'un cartoon : disque, bibliothèque Kodi, wikis."""
+"""Assemble ce qui est connu d'un cartoon : médiathèque Kodi, wikis."""
 import hashlib
-import json
 import os
-
-import xbmc
+import re
 
 from . import decors, wiki
 from .commun import ADDON, AFFICHE_VIDE, PROFIL, ecrire_json, lire_json
+
+# Les lobby cards sont horizontales, proches du 4/3 : la meilleure vignette.
+LOBBY = re.compile(r'lobby ?card', re.I)
+ESQUISSE = re.compile(r'sketch|draft|esquisse', re.I)
 
 
 def _cache(cartoon):
@@ -27,25 +29,14 @@ def telecharger(cartoon):
 
 
 def bibliotheque(cartoon):
-    """Visuels et résumé déjà connus de Kodi, si la vidéo est dans la bibliothèque."""
-    for fichier in cartoon['fichiers']:
-        dossier, nom = os.path.split(fichier['chemin'])
-        for methode, cle in (('VideoLibrary.GetEpisodes', 'episodes'),
-                             ('VideoLibrary.GetMovies', 'movies')):
-            rep = json.loads(xbmc.executeJSONRPC(json.dumps({
-                'jsonrpc': '2.0', 'id': 1, 'method': methode,
-                'params': {'properties': ['art', 'plot', 'file'],
-                           'filter': {'field': 'filename', 'operator': 'is', 'value': nom}}})))
-            for e in rep.get('result', {}).get(cle, []):
-                if e['file'] == fichier['chemin'] or len(rep['result'][cle]) == 1:
-                    return {'art': e.get('art', {}), 'resume': e.get('plot', '')}
-    return {'art': {}, 'resume': ''}
+    """Visuels et résumé fournis par la médiathèque de Kodi (TheTVDB)."""
+    return cartoon.get('biblio') or {'art': {}, 'resume': ''}
 
 
 def visuels(cartoon, trouve=None, biblio=None):
     """Affiche, fond et galerie, du plus sûr au plus général."""
     images = (trouve or {}).get('images', [])
-    art, art_biblio = cartoon.get('art', {}), (biblio or {}).get('art', {})
+    art, art_biblio = cartoon.get('art', {}), (biblio or bibliotheque(cartoon)).get('art', {})
     galerie, vues = [], set()
 
     def ajouter(url, nom):
@@ -65,11 +56,13 @@ def visuels(cartoon, trouve=None, biblio=None):
     affiches = [i['url'] for i in images if i['genre'] == 'affiche']
     titres = [i['url'] for i in images if i['genre'] == 'titre']
     autres = [i['url'] for i in images if i['genre'] in ('image', 'dessin')]
+    lobbies = sorted((i for i in images if LOBBY.search(i['nom'])), key=lambda i: bool(ESQUISSE.search(i['nom'])))
+    lobbies = [i['url'] for i in lobbies]
     premiere = (affiches or titres or autres or [None])[0]
     return {
         'affiche': art.get('poster') or premiere or art_biblio.get('poster')
         or art.get('thumb') or art_biblio.get('thumb') or AFFICHE_VIDE,
-        'vignette': (titres or autres or [None])[0] or art.get('thumb')
+        'vignette': (lobbies or titres or autres or [None])[0] or art.get('thumb')
         or art_biblio.get('thumb') or premiere or AFFICHE_VIDE,
         'fond': decors.pour(cartoon) if ADDON.getSettingBool('decors') else (
             art.get('fanart') or (autres or [None])[0] or art_biblio.get('fanart') or decors.pour(cartoon)),

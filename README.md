@@ -1,6 +1,6 @@
 # Ça Cartoon
 
-Extension vidéo pour Kodi 20 ou plus récent. Elle parcourt un dossier de vieux cartoons (Looney Tunes, Tom et Jerry, Tex Avery…) et ouvre pour chacun une fiche illustrée : affiches d'époque, images, et anecdotes en français (célébrités caricaturées, clins d'œil à des films, premières apparitions, Oscars).
+Extension vidéo pour Kodi 20 ou plus récent. Elle reprend les vieux cartoons de votre médiathèque Kodi (Looney Tunes, Tom et Jerry) et ouvre pour chacun une fiche illustrée : affiches d'époque, images, et anecdotes en français (célébrités caricaturées, clins d'œil à des films, premières apparitions, Oscars).
 
 ![Écran titre](images/titre.jpg)
 
@@ -17,9 +17,11 @@ Extension vidéo pour Kodi 20 ou plus récent. Elle parcourt un dossier de vieux
 
 1. Téléchargez `plugin.video.cacartoon-0.3.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.3.0.zip)).
 2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
-3. Au premier lancement, choisissez le dossier de vos cartoons.
+3. Ajoutez vos cartoons à la médiathèque comme séries TV, avec le scraper **The TVDB** (Extensions > Télécharger > Informations séries TV). Pour une série rangée dans un seul dossier, cochez « Le dossier sélectionné contient une seule série TV ».
 
-L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que vous possédez déjà. Elle a été testée avec Kodi 20.5.
+L'extension reconnaît les séries par leur identifiant TheTVDB : Looney Tunes (72514) et Tom and Jerry (72860). La liste se trouve dans `plugin.video.cacartoon/resources/data/series.json`.
+
+L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que vous possédez déjà. Elle a été testée avec Kodi 20.5 et 21.3.
 
 ## Contenu du dépôt
 
