@@ -15,7 +15,7 @@ Extension vidéo pour Kodi 20 ou plus récent. Elle reprend les vieux cartoons d
 
 ## Installer
 
-1. Téléchargez `plugin.video.cacartoon-0.3.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.3.0.zip)).
+1. Téléchargez `plugin.video.cacartoon-0.4.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.4.0.zip)).
 2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
 3. Ajoutez vos cartoons à la médiathèque comme séries TV, avec le scraper **The TVDB** (Extensions > Télécharger > Informations séries TV). Pour une série rangée dans un seul dossier, cochez « Le dossier sélectionné contient une seule série TV ».
 
