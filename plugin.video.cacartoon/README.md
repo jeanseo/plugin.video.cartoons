@@ -4,6 +4,8 @@ Plugin vidéo Kodi (20 ou plus récent) : reprend les cartoons de la médiathèq
 
 - `resources/data/anecdotes.json` : anecdotes en français, chacune avec sa source. Catégories : `apparition`, `celebrite`, `film`, `prix`, `musique`, `coulisses`. Un titre est reconnu sans tenir compte des accents, de la ponctuation ni de l'article ; `alias` ajoute d'autres titres.
 - `resources/data/mots_cles.json` : personnages et thèmes. Chaque ligne donne le titre, l'année, les personnages et les thèmes. `aussi` liste les autres mots que la recherche comprend.
+- `resources/data/realisateurs.json` : réalisateurs de chaque cartoon (titre, année, noms), tirés des filmographies de Wikipédia par `outils/realisateurs.py`.
+- `resources/data/traductions.json` : traductions françaises (`{anglais: français}`) des notes des wikis et des résumés anglais, faites par `outils/traductions.py`.
 - `resources/data/series.json` : séries de la médiathèque reconnues comme cartoons, par leur identifiant TheTVDB.
 - `resources/data/annees.json` : années des Tom et Jerry et des Tex Avery, quand la médiathèque n'a pas de date de diffusion.
 - `resources/lib/collection.py` : lecture de la médiathèque (JSON-RPC).

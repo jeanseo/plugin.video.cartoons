@@ -4,11 +4,22 @@ import os
 import re
 
 from . import decors, wiki
-from .commun import ADDON, AFFICHE_VIDE, PROFIL, ecrire_json, lire_json
+from .commun import ADDON, AFFICHE_VIDE, DONNEES, PROFIL, ecrire_json, lire_json
 
 # Les lobby cards sont horizontales, proches du 4/3 : la meilleure vignette.
 LOBBY = re.compile(r'lobby ?card', re.I)
 ESQUISSE = re.compile(r'sketch|draft|esquisse', re.I)
+_TRADUCTIONS = {}
+
+
+def traduit(texte):
+    """La traduction française d'un texte anglais des wikis ou de TheTVDB, ou None.
+
+    Les traductions sont faites hors de Kodi (outils/traductions.py).
+    """
+    if not _TRADUCTIONS:
+        _TRADUCTIONS.update(lire_json(os.path.join(DONNEES, 'traductions.json')) or {'': ''})
+    return _TRADUCTIONS.get((texte or '').strip()) or None
 
 
 def _cache(cartoon):
@@ -74,12 +85,17 @@ def cartes(fiche, trouve, biblio):
     """Les anecdotes à afficher, dans l'ordre."""
     liste = [(a['cat'], a['texte']) for a in (fiche or {}).get('anecdotes', [])]
     trouve = trouve or {}
-    resume = trouve.get('resume', '') if trouve.get('langue') == 'fr' else ''
-    resume = resume or (biblio or {}).get('resume') or trouve.get('resume', '')
+    resume_biblio = ((biblio or {}).get('resume') or '').strip()
+    if trouve.get('langue') == 'fr':
+        resume = trouve.get('resume', '')
+    else:
+        # Le français d'abord : Wikipédia traduit, puis TheTVDB traduit, puis l'anglais.
+        resume = (traduit(trouve.get('resume')) or traduit(resume_biblio)
+                  or resume_biblio or trouve.get('resume', ''))
     if resume:
         if len(resume) > 520:
             resume = resume[:520].rsplit(' ', 1)[0] + '…'
         liste.append(('resume', resume))
     if ADDON.getSettingBool('notes_wiki'):
-        liste += [('wiki', n) for n in trouve.get('notes', [])]
+        liste += [('wiki', traduit(n) or n) for n in trouve.get('notes', [])]
     return liste

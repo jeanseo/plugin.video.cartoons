@@ -10,14 +10,20 @@ Extension vidéo pour Kodi 20 ou plus récent. Elle reprend les vieux cartoons d
 
 - **Par personnage** : Titi, Sam le Pirate, Coyote, Charlie le Coq, Tom, Droopy…
 - **Par thème** : musique, Noël, cinéma, western, sport, espace, contes, cirque…
+- **Par réalisateur** : Friz Freleng, Chuck Jones, Robert McKimson, Hanna et Barbera, Tex Avery… Les plus prolifiques d'abord.
 - **Rechercher** : un titre, un personnage, un thème ou une célébrité. Les mots se combinent : « titi noël » trouve *Gift Wrapped*.
-- **Voir aussi**, sur une fiche, ouvre les autres cartoons du même personnage ou du même thème.
+- **Voir aussi**, sur une fiche, ouvre les autres cartoons du même personnage, du même réalisateur ou du même thème.
 
 ## Installer
 
-1. Téléchargez `plugin.video.cacartoon-0.4.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/zip/plugin.video.cacartoon-0.4.0.zip)).
+Par le dépôt Kodi, qui installe aussi les mises à jour :
+
+1. Téléchargez `repository.cacartoon-1.0.0.zip` ([lien direct](https://github.com/jeanseo/plugin.video.cartoons/raw/main/depot/repository.cacartoon/repository.cacartoon-1.0.0.zip)).
 2. Dans Kodi : Extensions > icône de boîte ouverte > Installer depuis un fichier zip. Kodi demande d'autoriser les sources inconnues.
-3. Ajoutez vos cartoons à la médiathèque comme séries TV, avec le scraper **The TVDB** (Extensions > Télécharger > Informations séries TV). Pour une série rangée dans un seul dossier, cochez « Le dossier sélectionné contient une seule série TV ».
+3. Toujours dans la boîte ouverte : Installer depuis un dépôt > Dépôt Ça Cartoon > Extensions vidéo > Ça Cartoon.
+4. Ajoutez vos cartoons à la médiathèque comme séries TV, avec le scraper **The TVDB** (Extensions > Télécharger > Informations séries TV). Pour une série rangée dans un seul dossier, cochez « Le dossier sélectionné contient une seule série TV ».
+
+On peut aussi installer directement le zip de l'extension, sans mises à jour : `depot/plugin.video.cacartoon/`.
 
 L'extension reconnaît les séries par leur identifiant TheTVDB : Looney Tunes (72514) et Tom and Jerry (72860). La liste se trouve dans `plugin.video.cacartoon/resources/data/series.json`.
 
@@ -26,8 +32,9 @@ L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que v
 ## Contenu du dépôt
 
 - `plugin.video.cacartoon/` : l'extension.
-- `zip/` : l'extension prête à installer.
-- `outils/` : les scripts qui fabriquent les données (`build_data.py`, `annees.py`), l'écran de la fiche (`skin.py`) et les décors (`retro/`). Les scripts de `retro/` se lancent depuis leur dossier : `decors.py`, puis `habillage.py lettres`. Il faut Pillow, NumPy, fontTools et Google Chrome.
+- `repository.cacartoon/` : l'extension du dépôt Kodi.
+- `depot/` : le dépôt Kodi servi par GitHub (zips, `addons.xml`). `outils/depot.py` le refait après chaque changement de version.
+- `outils/` : les scripts qui fabriquent les données (`build_data.py`, `annees.py`, `realisateurs.py`, `telecharger.py` puis `traductions.py` pour traduire en français les notes et résumés anglais), l'écran de la fiche (`skin.py`) et les décors (`retro/`). Les scripts de `retro/` se lancent depuis leur dossier : `decors.py`, puis `habillage.py lettres`. Il faut Pillow, NumPy, fontTools et Google Chrome.
 
 ![Les décors](images/decors.jpg)
 
@@ -35,6 +42,7 @@ L'extension ne contient et ne télécharge aucune vidéo : elle lit celles que v
 
 - Code, décors et textes : licence MIT (voir `LICENSE`).
 - Polices Chango et Lobster : licence SIL OFL 1.1 (voir `outils/retro/OFL-*.txt`).
+- Les réalisateurs viennent des filmographies Looney Tunes et Tom et Jerry de Wikipédia.
 - Les personnages et les thèmes viennent des distributions, catégories et résumés des wikis Fandom, triés puis relus.
 - Les anecdotes sont rédigées d'après Wikipédia et les wikis Fandom. Chacune indique sa page source dans `anecdotes.json`.
 - Les affiches et images des cartoons ne sont pas dans ce dépôt. L'extension les cherche en ligne, et elles restent la propriété de leurs ayants droit.

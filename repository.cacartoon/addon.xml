@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="repository.cacartoon" name="Dépôt Ça Cartoon" version="1.0.0" provider-name="Ça Cartoon">
+  <extension point="xbmc.addon.repository" name="Dépôt Ça Cartoon">
+    <dir>
+      <info compressed="false">https://raw.githubusercontent.com/jeanseo/plugin.video.cartoons/main/depot/addons.xml</info>
+      <checksum>https://raw.githubusercontent.com/jeanseo/plugin.video.cartoons/main/depot/addons.xml.md5</checksum>
+      <datadir zip="true">https://raw.githubusercontent.com/jeanseo/plugin.video.cartoons/main/depot/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="fr_FR">Installe Ça Cartoon et le tient à jour</summary>
+    <summary lang="en_GB">Installs Ça Cartoon and keeps it up to date</summary>
+    <description lang="fr_FR">Dépôt de l'extension Ça Cartoon, hébergé sur GitHub. Kodi y trouve les nouvelles versions et les installe tout seul.</description>
+    <description lang="en_GB">Repository for the Ça Cartoon add-on, hosted on GitHub. Kodi picks up new versions from it automatically.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+    <source>https://github.com/jeanseo/plugin.video.cartoons</source>
+    <assets>
+      <icon>icon.png</icon>
+      <fanart>fanart.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

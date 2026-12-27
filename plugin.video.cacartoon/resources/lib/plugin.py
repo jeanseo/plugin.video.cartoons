@@ -61,7 +61,7 @@ class Menu:
         item.getVideoInfoTag().setPlot(aide)
         xbmcplugin.addDirectoryItem(self.h, url(**params), item, False)
 
-    def cartoon(self, c, base):
+    def cartoon(self, c, base, cles):
         f = base.pour(c)
         v = infos.visuels(c, infos.en_cache(c))
         item = xbmcgui.ListItem(c['titre'])
@@ -73,8 +73,13 @@ class Menu:
         if c['annee']:
             tag.setYear(c['annee'])
         tag.setPlot('\n\n'.join(a['texte'] for a in f['anecdotes']) if f else '')
+        realisateurs = cles.pour(c)['realisateurs']
+        tag.setDirectors(realisateurs)
+        # Le Mur d'infos d'Estuary montre l'accroche au-dessus des anecdotes, pas le réalisateur.
+        accroche = ['Réalisé par ' + motscles.enumerer(realisateurs)] if realisateurs else []
         if f:
-            tag.setTagLine('%d anecdote%s' % (len(f['anecdotes']), 's' * (len(f['anecdotes']) > 1)))
+            accroche.append('%d anecdote%s' % (len(f['anecdotes']), 's' * (len(f['anecdotes']) > 1)))
+        tag.setTagLine('  ·  '.join(accroche))
         tag.setPlaycount(c.get('vu', 0))
         if c.get('reprise'):
             tag.setResumePoint(*c['reprise'])
@@ -113,6 +118,8 @@ def accueil(m, _):
               icone='personnages', fond=decors.image('maison'))
     m.dossier('Par thème', 'Musique, Noël, cinéma, western…', mode='mots', sorte='themes',
               icone='themes', fond=decors.image('campagne'))
+    m.dossier('Par réalisateur', 'Chuck Jones, Friz Freleng, Tex Avery…', mode='mots', sorte='realisateurs',
+              icone='coulisses', fond=decors.image('rideau'))
     m.dossier('Par année', mode='annees', icone='annees', fond=decors.image('rayons'))
     if len({c['serie'] for c in liste}) > 1:
         m.dossier('Par série', mode='series', icone='dossiers', fond=decors.image('maison'))
@@ -159,10 +166,10 @@ def filtrer(liste, base, p):
 
 
 def liste(m, p):
-    base = collection.Anecdotes()
+    base, cles = collection.Anecdotes(), motscles.MotsCles()
     trouves = filtrer(cartoons(), base, p)
     for c in trouves:
-        m.cartoon(c, base)
+        m.cartoon(c, base, cles)
     # « videos » : cases horizontales dans le Mur d'infos d'Estuary, proches du 4/3 des cartoons.
     m.fin('videos', (xbmcplugin.SORT_METHOD_UNSORTED, xbmcplugin.SORT_METHOD_LABEL_IGNORE_THE,
                      xbmcplugin.SORT_METHOD_VIDEO_YEAR), cache=False)
@@ -254,10 +261,10 @@ def _groupes(m, valeurs, filtre, icone, fond):
 
 
 def mots(m, p):
-    """La liste des personnages, ou celle des thèmes."""
+    """La liste des personnages, des réalisateurs ou des thèmes."""
     sorte, base = p['sorte'], motscles.MotsCles()
     trouves = base.compter(cartoons(), sorte)
-    if sorte == 'personnages':
+    if sorte in ('personnages', 'realisateurs'):
         # Les vedettes d'abord.
         ordre = sorted(trouves, key=lambda k: (-len(trouves[k]), base.nom(sorte, k)))
     else:
@@ -266,19 +273,19 @@ def mots(m, p):
         if sorte == 'themes':
             icone = os.path.join(MEDIA, 'themes', k + '.jpg')
         else:
-            icone = _portrait(trouves[k], k, base)
+            icone = _portrait(trouves[k], sorte, k, base)
         m.dossier('%s (%d)' % (base.nom(sorte, k), len(trouves[k])), mode='liste', filtre=sorte, valeur=k,
                   icone=icone, fond=decors.pour(trouves[k][0]))
     m.fin(cache=False)
 
 
-def _portrait(liste, personnage, base):
-    """L'image d'un cartoon déjà téléchargé où le personnage tient la vedette."""
-    for c in sorted(liste, key=lambda c: base.pour(c)['personnages'].index(personnage))[:12]:
+def _portrait(liste, sorte, mot, base):
+    """L'image d'un cartoon déjà téléchargé où le personnage (ou le réalisateur) tient la vedette."""
+    for c in sorted(liste, key=lambda c: base.pour(c)[sorte].index(mot))[:12]:
         v = infos.visuels(c, infos.en_cache(c))['vignette']
         if v != AFFICHE_VIDE:
             return v
-    return 'personnages'
+    return 'personnages' if sorte == 'personnages' else 'coulisses'
 
 
 def annees(m, _):

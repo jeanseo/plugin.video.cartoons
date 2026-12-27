@@ -1,4 +1,4 @@
-"""Personnages et thèmes de chaque cartoon, et recherche par mots."""
+"""Personnages, thèmes et réalisateurs de chaque cartoon, et recherche par mots."""
 import difflib
 import os
 import re
@@ -6,7 +6,7 @@ import re
 from . import noms
 from .commun import DONNEES, lire_json
 
-SORTES = ('personnages', 'themes')
+SORTES = ('personnages', 'themes', 'realisateurs')
 
 
 def _mots(*textes):
@@ -14,27 +14,22 @@ def _mots(*textes):
     return {noms.cle(m) for t in textes for m in re.split(r"[^\w½]+", t.replace('_', ' ')) if m}
 
 
-class MotsCles:
+class _Index:
+    """Des fiches retrouvées par titre et par année."""
+
     def __init__(self):
-        base = lire_json(os.path.join(DONNEES, 'mots_cles.json'))
-        self.libelles = {s: base[s] for s in SORTES}
-        self.par_cle, self.par_annee, self._connus = {}, {}, {}
-        for titre, annee, personnages, themes in base['cartoons']:
-            fiche = {'annee': annee, 'personnages': personnages, 'themes': themes}
-            cle = noms.cle(titre)
-            self.par_cle.setdefault(cle, []).append(fiche)
-            self.par_annee.setdefault(annee, []).append((cle, fiche))
+        self.par_cle, self.par_annee = {}, {}
 
-    def pour(self, cartoon):
-        if cartoon['id'] not in self._connus:
-            self._connus[cartoon['id']] = self._chercher(cartoon)
-        return self._connus[cartoon['id']]
+    def ajouter(self, titre, annee, fiche):
+        cle = noms.cle(titre)
+        self.par_cle.setdefault(cle, []).append((annee, fiche))
+        self.par_annee.setdefault(annee, []).append((cle, fiche))
 
-    def _chercher(self, cartoon):
+    def trouver(self, cartoon):
         cle, an = noms.cle(cartoon['titre']), cartoon.get('annee')
-        for fiche in self.par_cle.get(cle, []):
+        for annee, fiche in self.par_cle.get(cle, []):
             # Un an d'écart toléré : les sources ne datent pas toutes pareil.
-            if not an or abs(an - fiche['annee']) <= 1:
+            if not an or abs(an - annee) <= 1:
                 return fiche
         # Titre abîmé ou à rallonge : le plus proche la même année.
         if an and len(cle) >= 8:
@@ -45,9 +40,36 @@ class MotsCles:
                        for n, (autre, _) in enumerate(self.par_annee.get(an, []))]
             if proches and max(proches)[0] >= 0.85:
                 return self.par_annee[an][max(proches)[1]][1]
-        if cartoon.get('serie') == 'Tom and Jerry':
-            return {'personnages': ['tom', 'jerry'], 'themes': []}
-        return {'personnages': [], 'themes': []}
+        return None
+
+
+class MotsCles:
+    def __init__(self):
+        base = lire_json(os.path.join(DONNEES, 'mots_cles.json'))
+        self.libelles = {s: base[s] for s in SORTES if s in base}
+        self.index, self._connus = _Index(), {}
+        for titre, annee, personnages, themes in base['cartoons']:
+            self.index.ajouter(titre, annee, {'personnages': personnages, 'themes': themes})
+        # Les réalisateurs viennent des filmographies de Wikipédia (outils/realisateurs.py).
+        self.realisateurs = _Index()
+        self.libelles['realisateurs'] = {}
+        for titre, annee, qui in lire_json(os.path.join(DONNEES, 'realisateurs.json')) or []:
+            self.realisateurs.ajouter(titre, annee, qui)
+            for nom in qui:
+                self.libelles['realisateurs'][nom] = {'nom': nom, 'aussi': ''}
+
+    def pour(self, cartoon):
+        if cartoon['id'] not in self._connus:
+            self._connus[cartoon['id']] = self._chercher(cartoon)
+        return self._connus[cartoon['id']]
+
+    def _chercher(self, cartoon):
+        fiche = self.index.trouver(cartoon)
+        if fiche is None and cartoon.get('serie') == 'Tom and Jerry':
+            fiche = {'personnages': ['tom', 'jerry'], 'themes': []}
+        fiche = dict(fiche or {'personnages': [], 'themes': []})
+        fiche['realisateurs'] = self.realisateurs.trouver(cartoon) or []
+        return fiche
 
     def a(self, cartoon, sorte, mot):
         return mot in self.pour(cartoon)[sorte]
@@ -86,6 +108,11 @@ class MotsCles:
             elif _tous(demandes, mots | _mots(*anecdotes(c))):
                 autres.append(c)
         return surs + autres
+
+
+def enumerer(noms_):
+    """['A', 'B', 'C'] -> « A, B et C »."""
+    return ' et '.join(filter(None, [', '.join(noms_[:-1]), noms_[-1]])) if noms_ else ''
 
 
 def _tous(demandes, mots):

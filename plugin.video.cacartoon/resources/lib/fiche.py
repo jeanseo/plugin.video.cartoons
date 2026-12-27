@@ -4,7 +4,7 @@ import threading
 import xbmc
 import xbmcgui
 
-from . import infos, lettrage, wiki
+from . import infos, lettrage, motscles, wiki
 from .commun import ADDON, CHEMIN, log
 
 RETOUR = (xbmcgui.ACTION_PREVIOUS_MENU, xbmcgui.ACTION_NAV_BACK, xbmcgui.ACTION_STOP)
@@ -55,6 +55,9 @@ class Fiche(xbmcgui.WindowXMLDialog):
         c = self.cartoon
         lignes = [avant + ', '.join(liste) for avant, liste in (
             ('Avec ', self.mots.noms(c, 'personnages')), ('Thèmes : ', self.mots.noms(c, 'themes'))) if liste]
+        realisateurs = self.mots.noms(c, 'realisateurs')
+        if realisateurs:
+            lignes.insert(0, 'Réalisé par ' + motscles.enumerer(realisateurs))
         self.setProperty('mots', '[CR]'.join(lignes))
         self.addControls(lettrage.composer(c['titre'], 634, 44, 1220, 150))
         self.biblio = infos.bibliotheque(c)
@@ -141,11 +144,12 @@ class Fiche(xbmcgui.WindowXMLDialog):
 
     def voir_aussi(self):
         fiche = self.mots.pour(self.cartoon)
-        choix = [(s, m) for s in ('personnages', 'themes') for m in fiche[s]]
+        choix = [(s, m) for s in ('personnages', 'realisateurs', 'themes') for m in fiche[s]]
         if not choix:
-            xbmcgui.Dialog().ok('Voir aussi', "Ce cartoon n'a pas encore de personnage ni de thème.")
+            xbmcgui.Dialog().ok('Voir aussi', "Ce cartoon n'a pas encore de personnage, de réalisateur ni de thème.")
             return
-        n = xbmcgui.Dialog().select('Voir les autres cartoons', [self.mots.nom(s, m) for s, m in choix])
+        n = xbmcgui.Dialog().select('Voir les autres cartoons', [
+            ('Réalisés par ' if s == 'realisateurs' else '') + self.mots.nom(s, m) for s, m in choix])
         if n >= 0:
             self.choix = choix[n]
             self.fermer()
