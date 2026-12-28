@@ -1,6 +1,6 @@
 """Fabrique le dépôt Kodi (dossier depot/) servi par GitHub.
 
-Pour chaque extension : depot/<id>/<id>-<version>.zip, plus ses images (icône, fond) que Kodi
+Pour chaque extension : depot/<id>/<id>-<version>.zip (les anciennes versions sont supprimées), plus ses images (icône, fond) que Kodi
 affiche avant l'installation. Puis depot/addons.xml, la liste que Kodi consulte, et son .md5.
 
 À lancer depuis la racine du dépôt, après avoir augmenté la version dans addon.xml :
@@ -70,6 +70,11 @@ def construire(ident):
             for f in liste:
                 z.write(os.path.join(RACINE, f), f)
         print('%s %s : %d fichiers' % (ident, version, len(liste)))
+    # Kodi n'installe que la dernière version : les anciens zips ne font qu'alourdir le dépôt.
+    for ancien in os.listdir(dossier):
+        if ancien.startswith(ident + '-') and ancien.endswith('.zip') and ancien != os.path.basename(chemin):
+            os.remove(os.path.join(dossier, ancien))
+            print('%s : ancien zip %s supprimé' % (ident, ancien))
     # Les images annoncées dans <assets>, lues par Kodi à côté du zip.
     for image in addon.iter('assets'):
         for element in image:
