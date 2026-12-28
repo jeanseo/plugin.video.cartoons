@@ -14,6 +14,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -59,6 +60,13 @@ def textes_anglais(args):
     return [t for t in textes if t and not (t in vus or vus.add(t))], sans_cache
 
 
+def typographie(texte):
+    """Espaces insécables dans les « » et devant ; : ! ? (seulement là où il y a déjà une espace)."""
+    texte = re.sub(r'« ', '«\u00a0', texte.strip())
+    texte = re.sub(r' »', '\u00a0»', texte)
+    return re.sub(r' (?=[;:!?](?:\s|$|»|\)))', '\u00a0', texte)
+
+
 def extraire(args):
     faites = lire(SORTIE, {})
     textes, sans_cache = textes_anglais(args)
@@ -94,7 +102,7 @@ def fusionner(_):
             print('%s : %d textes pour %d attendus, ou texte vide : ignoré'
                   % (os.path.basename(fr), len(francais), len(anglais)))
             continue
-        faites.update(zip(anglais, (t.strip() for t in francais)))
+        faites.update(zip(anglais, map(typographie, francais)))
         ajoutees += len(anglais)
         os.remove(en)
         os.remove(fr)
