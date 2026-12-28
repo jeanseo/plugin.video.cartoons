@@ -16,11 +16,11 @@ msgid "Posters and stills come from Wikipedia and Fandom wikis."
 msgstr ""
 
 msgctxt "#30005"
-msgid "Add wiki notes (in English)"
+msgid "Add wiki notes"
 msgstr ""
 
 msgctxt "#30006"
-msgid "Adds trivia from Fandom wikis to the French ones."
+msgid "Adds trivia from Fandom wikis, translated into French, to the French ones."
 msgstr ""
 
 msgctxt "#30007"

@@ -59,7 +59,7 @@ if __name__=='__main__':
     rendre('p',540,60,f'<g filter="url(#encre2)"><rect x="8" y="8" width="522" height="42" rx="21" fill="{INK}"/></g>');patine('p',S+'plaque.png')
     for n,w,t in(('lire',270,'Lire'),('affiches',400,'Affiches en grand'),('fermer',270,'Fermer')):
         bouton(n,w,t,0);bouton(n+'-focus',w,t,1)
-    for n,t,c in(('apparition','Première apparition',RED),('celebrite','Célébrité',TEAL),('film',"Clin d’œil",'#7d3f62'),('prix','Palmarès','#b9741f'),('musique','Musique','#3f6d3c'),('coulisses','Coulisses','#4b4a7c'),('resume','Résumé',DTEAL),('wiki','Note du wiki (en anglais)','#6b4a3a')): bandeau('bandeau-'+n,t,c)
+    for n,t,c in(('apparition','Première apparition',RED),('celebrite','Célébrité',TEAL),('film',"Clin d’œil",'#7d3f62'),('prix','Palmarès','#b9741f'),('musique','Musique','#3f6d3c'),('coulisses','Coulisses','#4b4a7c'),('resume','Résumé',DTEAL),('wiki','Note du wiki','#6b4a3a')): bandeau('bandeau-'+n,t,c)
     if 'lettres' in sys.argv: lettres()
     for n,d,x,y,z,l in(('tous','rideau',500,300,.62,[('TOUS',118)]),('annees','rayons',560,200,.6,[('ANNÉES',88)]),('dossiers','maison',850,60,.55,[('DOSSIERS',72)]),('anecdotes','iris',420,0,.474,[('LE SAVIEZ-',62),('VOUS ?',82)]),
       ('apparition','rideau',100,200,.6,[('PREMIÈRE',72),('FOIS',92)]),('celebrite','ville',900,0,.55,[('STARS',104)]),('film','ville',200,100,.52,[('CLINS',94),('D’ŒIL',94)]),('prix','rayons',100,200,.6,[('PRIX',122)]),('coulisses','rideau',900,250,.62,[('COULISSES',66)]),('musique','iris',420,0,.474,[('MUSIQUE',80)]),
