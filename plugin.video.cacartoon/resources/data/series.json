@@ -1,4 +1,9 @@
 [
   {"tvdb": "72514", "nom": "Looney Tunes"},
-  {"tvdb": "72860", "nom": "Tom and Jerry"}
+  {"tvdb": "72860", "nom": "Tom and Jerry"},
+  {"tvdb": "241901", "nom": "Tex Avery", "seulement": "texavery", "titre": "MGM Cartoons"},
+  {"tvdb": "81323", "nom": "Tex Avery", "titre": "Droopy"},
+  {"tvdb": "413855", "nom": "Tex Avery", "titre": "George and Junior"},
+  {"tvdb": "78988", "nom": "Disney", "titre": "Disney Animated Shorts"},
+  {"tvdb": "378003", "nom": "Disney", "titre": "Silly Symphony"}
 ]

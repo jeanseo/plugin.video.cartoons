@@ -31,7 +31,7 @@ def cartoons():
 
 
 def noms_series():
-    return ', '.join(s['nom'] for s in collection.SERIES)
+    return ', '.join(s.get('titre', s['nom']) for s in collection.SERIES)
 
 
 FONDS_CATEGORIES = {'apparition': 'rideau', 'celebrite': 'ville', 'film': 'ville', 'prix': 'rayons',
@@ -114,11 +114,11 @@ def accueil(m, _):
     pas_vus = sum(1 for c in liste if not c.get('vu'))
     if pas_vus:
         m.dossier('Pas encore vus (%d)' % pas_vus, mode='liste', filtre='pasvus')
-    m.dossier('Par personnage', 'Titi, Sam le Pirate, Coyote…', mode='mots', sorte='personnages',
+    m.dossier('Par personnage', 'Titi, Coyote, Droopy, Mickey…', mode='mots', sorte='personnages',
               icone='personnages', fond=decors.image('maison'))
     m.dossier('Par thème', 'Musique, Noël, cinéma, western…', mode='mots', sorte='themes',
               icone='themes', fond=decors.image('campagne'))
-    m.dossier('Par réalisateur', 'Chuck Jones, Friz Freleng, Tex Avery…', mode='mots', sorte='realisateurs',
+    m.dossier('Par réalisateur', 'Chuck Jones, Tex Avery, Jack Hannah…', mode='mots', sorte='realisateurs',
               icone='coulisses', fond=decors.image('rideau'))
     m.dossier('Par année', mode='annees', icone='annees', fond=decors.image('rayons'))
     if len({c['serie'] for c in liste}) > 1:

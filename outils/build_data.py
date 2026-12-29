@@ -304,5 +304,58 @@ for t,a,x in(("Dog Trouble",1942,"du bouledogue Spike, encore sans nom"),("Puss 
 c("Dr. Jekyll and Mr. Mouse",1947,TJ,(K,"Parodie de Docteur Jekyll et Mister Hyde."))
 prev=[d for d in D[:-1] if d["titre"]=="Dr. Jekyll and Mr. Mouse"][0]; prev["anecdotes"]+=D.pop()["anecdotes"]
 prev=[d for d in D if d["titre"]=="The Milky Waif"][0]; prev["alias"]=["The Milky Wall"]
+# Disney
+DS=W+'List_of_Walt_Disney_Productions_short_films_(1928–1939)'
+DS4=W+'List_of_Walt_Disney_Productions_short_films_(1940–1949)'
+DS5=W+'List_of_Walt_Disney_Productions_short_films_(1950–1959)'
+c("Steamboat Willie",1928,W+"Steamboat_Willie",
+ (A,"Premier Mickey sorti en salle, et premier dessin animé Disney à son synchronisé.",DS),
+ (K,"Le titre parodie Steamboat Bill, Jr., le film de Buster Keaton sorti la même année."),
+ (X,"Walt Disney fait lui-même la voix de Mickey."),
+ (P,"Inscrit au National Film Registry en 1998. Il est entré dans le domaine public aux États-Unis le 1er janvier 2024."))
+c("Plane Crazy",1929,W+"Plane_Crazy",
+ (A,"Le tout premier Mickey produit, d'abord montré muet en 1928, puis ressorti sonorisé.",DS),
+ (C,"Mickey s'y prend pour Charles Lindbergh, qui venait de traverser l'Atlantique en avion."))
+c("The Skeleton Dance",1929,W+"The_Skeleton_Dance",
+ (A,"Premier épisode des Silly Symphonies.",DS),
+ (X,"Animé presque entièrement par Ub Iwerks, sur une musique de Carl Stalling."))
+c("The Chain Gang",1930,W+"Pluto_(Disney)",(A,"Première apparition d'un chien qui deviendra Pluto. Il prend ce nom dans The Moose Hunt (1931)."))
+c("Mickey's Revue",1932,W+"Goofy",(A,"Première apparition de Dingo, alors appelé Dippy Dawg."))
+c("Flowers and Trees",1932,W+"Flowers_and_Trees",
+ (X,"Premier dessin animé commercial tourné en Technicolor trichrome. Commencé en noir et blanc, il a été refait en couleurs."),
+ (P,"Premier Oscar du court métrage d'animation, la première année où ce prix a été décerné."))
+c("Three Little Pigs",1933,W+"Three_Little_Pigs_(film)",
+ (P,"Oscar du meilleur court métrage d'animation."),
+ (M,"Sa chanson « Who's Afraid of the Big Bad Wolf? » est devenue un hymne de l'Amérique de la Grande Dépression."),
+ (A,"Première apparition du Grand Méchant Loup, qui reviendra dans plusieurs suites."))
+c("Mickey's Gala Premier",1933,W+"Mickey's_Gala_Premier",(C,"Les vedettes d'Hollywood viennent à la première d'un film de Mickey : Laurel et Hardy, les Marx Brothers, Greta Garbo et bien d'autres."))
+c("The Wise Little Hen",1934,W+"The_Wise_Little_Hen",(A,"Première apparition de Donald Duck, avec la voix de Clarence Nash."))
+c("The Band Concert",1935,W+"The_Band_Concert",
+ (X,"Premier Mickey en couleurs sorti en salle."),
+ (M,"Mickey dirige l'ouverture de Guillaume Tell de Rossini, que Donald sabote en jouant Turkey in the Straw."),
+ (P,"N° 3 des 50 plus grands cartoons en 1994."))
+c("The Tortoise and the Hare",1935,W+"The_Tortoise_and_the_Hare_(film)",
+ (P,"Oscar du meilleur court métrage d'animation."),
+ (X,"Le lièvre Max Hare est souvent cité parmi les inspirations de Bugs Bunny."))
+c("The Old Mill",1937,W+"The_Old_Mill",
+ (X,"Premier film tourné avec la caméra multiplane de Disney, qui donne de la profondeur aux décors. Un banc d'essai pour Blanche-Neige."),
+ (P,"Oscar du meilleur court métrage d'animation."))
+c("Don Donald",1937,W+"Daisy_Duck",(A,"Première apparition d'une amoureuse de Donald, Donna Duck, ancêtre de Daisy. Daisy elle-même arrive dans Mr. Duck Steps Out (1940)."))
+c("Mr. Duck Steps Out",1940,W+"Daisy_Duck",(A,"Première apparition de Daisy Duck."))
+c("Mother Goose Goes Hollywood",1938,W+"Mother_Goose_Goes_Hollywood",(C,"Les comptines de ma mère l'Oie jouées par des stars caricaturées : Katharine Hepburn, W. C. Fields, Laurel et Hardy, les Marx Brothers…"))
+c("Donald's Nephews",1938,W+"Huey,_Dewey,_and_Louie",(A,"Première apparition de Riri, Fifi et Loulou."))
+c("Private Pluto",1943,W+"Chip_'n'_Dale",(A,"Première apparition de Tic et Tac, encore sans nom."))
+c("Der Fuehrer's Face",1943,W+"Der_Fuehrer's_Face",
+ (P,"Oscar du meilleur court métrage d'animation."),
+ (X,"Donald rêve qu'il travaille dans une usine d'obus de l'Allemagne nazie."),
+ (M,"La chanson du titre, enregistrée par Spike Jones, a eu du succès avant même la sortie du film."))
+c("Lend a Paw",1941,W+"Lend_a_Paw",(P,"Oscar du meilleur court métrage d'animation."),(X,"Remake de Mickey's Pal Pluto (1933)."))
+c("Toot, Whistle, Plunk and Boom",1953,W+"Toot,_Whistle,_Plunk_and_Boom",(P,"Oscar du meilleur court métrage d'animation."),(X,"Premier dessin animé tourné en CinemaScope."))
+for t,a in(("Three Orphan Kittens",1935),("The Country Cousin",1936),("Ferdinand the Bull",1938),("The Ugly Duckling",1939)):
+    c(t,a,DS,(P,"Oscar du meilleur court métrage d'animation."))
+for t,a,s in(("Mickey's Orphans",1931,DS),("Building a Building",1933,DS),("Who Killed Cock Robin?",1935,DS),("Good Scouts",1938,DS),("Brave Little Tailor",1938,DS),("The Pointer",1939,DS),
+             ("Truant Officer Donald",1941,DS4),("Reason and Emotion",1943,DS4),("How to Play Football",1944,DS4),("Donald's Crime",1945,DS4),("Squatter's Rights",1946,DS4),("Chip an' Dale",1947,DS4),("Pluto's Blue Note",1947,DS4),("Mickey and the Seal",1948,DS4),("Tea for Two Hundred",1948,DS4),("Toy Tinkers",1949,DS4),
+             ("Lambert the Sheepish Lion",1952,DS5),("Rugged Bear",1953,DS5),("Ben and Me",1953,DS5),("Pigs Is Pigs",1954,DS5),("No Hunting",1955,DS5),("The Truth About Mother Goose",1957,DS5),("Paul Bunyan",1958,DS5),("Donald in Mathmagic Land",1959,DS5),("Noah's Ark",1959,DS5)):
+    c(t,a,s,(P,"Nommé à l'Oscar du meilleur court métrage d'animation."))
 json.dump(D,open('plugin.video.cacartoon/resources/data/anecdotes.json','w'),ensure_ascii=False,indent=1)
 print(len(D),sum(len(d['anecdotes']) for d in D))

@@ -46,36 +46,69 @@ def _rpc(methode, **params):
 
 
 def series_presentes():
-    """[(tvshowid, nom)] : les séries de la médiathèque reconnues par leur identifiant TVDB."""
-    voulues = {s['tvdb']: s['nom'] for s in SERIES}
+    """[(tvshowid, réglage de series.json)] : les séries de la médiathèque reconnues par leur identifiant TVDB."""
+    voulues = {s['tvdb']: s for s in SERIES}
     trouvees = []
     for s in _rpc('VideoLibrary.GetTVShows', properties=['title', 'uniqueid']).get('tvshows', []):
-        nom = voulues.get(str((s.get('uniqueid') or {}).get('tvdb', '')))
-        if nom:
-            trouvees.append((s['tvshowid'], nom))
+        reglage = voulues.get(str((s.get('uniqueid') or {}).get('tvdb', '')))
+        if reglage:
+            trouvees.append((s['tvshowid'], reglage))
     return trouvees
+
+
+def garder(reglage, episodes):
+    """« MGM Cartoons » mêle Tex Avery, Tom et Jerry et les autres : `seulement` ne garde qu'une liste de titres."""
+    liste = _ANNEES.get(reglage.get('seulement'))
+    if liste is None:
+        return episodes
+    return [e for e in episodes if noms.cle(e.get('title') or '') in liste]
 
 
 def depuis_mediatheque():
     """Les cartoons des séries reconnues, lus dans la médiathèque de Kodi."""
     series = []
-    for ident, nom in series_presentes():
+    for ident, reglage in series_presentes():
         episodes = _rpc('VideoLibrary.GetEpisodes', tvshowid=ident,
                         properties=['title', 'season', 'episode', 'firstaired', 'file', 'art', 'plot',
                                     'playcount', 'resume'])
-        series.append((nom, episodes.get('episodes', [])))
+        series.append((reglage['nom'], garder(reglage, episodes.get('episodes', []))))
     return assembler(series)
 
 
 def assembler(series):
-    """series : [(nom, épisodes de JSON-RPC)]. Un même épisode peut avoir plusieurs fichiers."""
+    """series : [(nom, épisodes de JSON-RPC)]. Un même épisode peut avoir plusieurs fichiers.
+
+    Plusieurs séries TVDB peuvent porter le même nom (Disney, Tex Avery) et se recouper :
+    un film présent dans deux d'entre elles ne compte qu'une fois.
+    """
     groupes = {}
-    for nom, episodes in series:
+    for n, (nom, episodes) in enumerate(series):
         for e in episodes:
-            groupes.setdefault((nom, e['season'], e['episode']), []).append(e)
-    cartoons = [_cartoon(nom, versions) for (nom, _, _), versions in groupes.items()]
+            groupes.setdefault((nom, n, e['season'], e['episode']), []).append(e)
+    cartoons, deja = [], {}
+    for (nom, n, _, _), versions in groupes.items():
+        c = _cartoon(nom, versions)
+        cle = (nom, noms.cle(c['titre']))
+        autre = next((a for a, m in deja.get(cle, []) if m != n and abs(a['annee'] - c['annee']) <= 1), None)
+        if autre:
+            _fusionner(autre, c)
+            continue
+        deja.setdefault(cle, []).append((c, n))
+        cartoons.append(c)
     cartoons.sort(key=lambda c: (c['annee'] or 9999, c['serie'], c['code'], c['titre'].lower()))
     return cartoons
+
+
+def _fusionner(c, autre):
+    """Ajoute à `c` les fichiers d'un doublon venu d'une autre série."""
+    chemins = {f['chemin'] for f in c['fichiers']}
+    c['fichiers'] += [f for f in autre['fichiers'] if f['chemin'] not in chemins]
+    c['vu'] = max(c['vu'], autre['vu'])
+    if autre.get('reprise') and not c.get('reprise'):
+        c['reprise'] = autre['reprise']
+    for k, v in autre['biblio']['art'].items():
+        c['biblio']['art'].setdefault(k, v)
+    c['biblio']['resume'] = c['biblio']['resume'] or autre['biblio']['resume']
 
 
 def marquer(cartoon, vu):
